@@ -1,0 +1,17 @@
+name: Feature Request / 功能建议
+description: Suggest an improvement for Switch 2 Connect Modern / 为 Switch 2 Connect Modern 提出新功能或界面改进建议
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Feature Summary / 功能描述
+      placeholder: What would you like to see added or improved? / 你希望新增或优化什么功能？
+    validations:
+      required: true
+
+  - type: textarea
+    id: use_case
+    attributes:
+      label: Use Case / 使用场景
+      placeholder: How would this help your workflow or gaming setup? / 这项功能会如何改善你的使用或游戏体验？

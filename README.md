@@ -1,304 +1,298 @@
-# Switch 2 Connect
+<p align="right">
+  <strong>English</strong> | <a href="README_zh.md">简体中文</a>
+</p>
 
-This fork uses the Qt desktop interface. The release badges and store links below point to the original project. To run this fork, see [Running and building the modern fork](#running-and-building-the-modern-fork).
-
-### The ultimate app to connect your Switch 2 Joy-Cons, Switch 2 Pro Controller, and NSO GameCube Controller with standard Bluetooth or ESP32-S3 N16R8 and seamlessly integrate them into the Windows gaming ecosystem.
 <p align="center">
- <a href="https://github.com/TommyWabg/Switch2Connect/releases/latest/download/Switch2Connect_v3.5.exe"><img width="200" alt="icon" src="https://github.com/TommyWabg/Switch2Connect/blob/main/resources/images/icon.png" />
-</p>
-<p align="center">
-  <a href="https://github.com/TommyWabg/Switch2Connect/releases"><img src="https://img.shields.io/github/v/release/TommyWabg/Switch2Connect?style=flat-square&color=9be1e6&labelColor=e4896e" alt="Release version"></a>
-  <a href="https://github.com/TommyWabg/Switch2Connect/releases/latest/download/Switch2Connect_v3.5.exe"><img src="https://img.shields.io/github/downloads/TommyWabg/Switch2Connect/total.svg?style=flat-square&color=9be1e6&labelColor=e4896e" alt="Contributors"></a>
-  <a href="https://github.com/TommyWabg/Switch2Connect/blob/main/LICENSE.md"><img src="https://img.shields.io/github/license/TommyWabg/Switch2Connect?style=flat-square&color=9be1e6&labelColor=e4896e" alt="License"></a>
-  <br>
-  <a href="https://github.com/TommyWabg/Switch2Connect#system-requirements"><img src="https://img.shields.io/badge/platform-Windows%2010/11%20App%20%7C%20ESP32--S3%20N16R8%20Firmware-287cff?style=flat-square&color=9be1e6&labelColor=e4896e" alt="Platform: Windows 10 & 11 app and ESP32-S3 R16N8 firmware">
-</p>
-<p align="Center">
-  <a href="https://github.com/TommyWabg/Switch2Connect#microsoft-store-version">
-    <img width="150" alt="Get_it_from_Microsoft_Badge-01" src="https://github.com/user-attachments/assets/19016267-e0e0-428c-aa07-7878a10db9e8" alt="Microsoft Store">
-  </a>
-</p>
-<p align="center">
-  <a href="https://ko-fi.com/tagayama">
-    <img width="200" src="https://storage.ko-fi.com/cdn/brandasset/v2/support_me_on_kofi_beige.png?_gl=1*1ndc5yc*_gcl_au*MTAzOTY3NTA1Ni4xNzgyODE2Nzkx*_ga*MTQ5NTE2MDk5MC4xNzgyODE2Nzky*_ga_M13FZ7VQ2C*czE3ODQzMDg3NDckbzQ0JGcxJHQxNzg0MzA5NTQxJGo1OSRsMCRoMA.." alt="ko-fi">
+  <a href="https://github.com/Tsukumi233/Switch2Connect/releases/latest">
+    <img width="160" alt="Switch 2 Connect Modern icon" src="resources/images/icon.png" />
   </a>
 </p>
 
-## Pro Controller 2 desktop controls (Modern UI fork)
+<h1 align="center">Switch 2 Connect Modern</h1>
 
-Select **Pro 2 GL Desktop** in the profile selector to use ViGEmBus with Xbox 360 output. If you already have a configuration from an earlier version, open **Profiles → Import**, import [Pro2-GL-Desktop.yaml](resources/profiles/Pro2-GL-Desktop.yaml), and choose to keep your existing profiles.
-
-Hold **GL** for desktop controls and release it to resume the game. The left stick moves the pointer, the right stick scrolls, ZL clicks or drags, ZR right-clicks, and pressing the right stick middle-clicks. A/B send Enter/Escape, X/Y copy/paste, and L/R go back/forward. The D-pad sends arrow keys, + switches windows, and − opens the on-screen keyboard. The capture button sends F12 in the game layer and Print Screen while GL is held. Hold **GR** to aim with right-stick gyro output.
-
-## Choose a Version And Get Started
-
-### Microsoft Store Version
-
-#### Pros
-* Store-delivered signing helps prevent Windows Defender or other antivirus software from flagging the app as malware or an untrusted download.
-* Auto-update supported.
-
-#### Cons
-* No in-app installer for WinUHid driver. WinUHid must be installed separately using [WinUHid_Manager.exe](https://github.com/TommyWabg/Switch2Connect/releases/download/v1.8_MicrosoftStore/WinUHid_Manager.exe).
-*  New updates would take up to 3 days to be reviewed and distributed.
-
-#### Important WinUHid Notice
-The Microsoft Store package **does not include or install the WinUHid driver** to comply with Microsoft Store packaging and driver-distribution policies. It is not a controller or hardware compatibility problem.
-
-However, the Microsoft Store Version can detect and use a healthy WinUHid installation that was installed separately.
-
-If WinUHid is not installed or the installation is incomplete:
-* WinUHid Driver Mode will remain unavailable.
-* IR Mouse Raw Input Mode will remain unavailable.
-* The related controls will remain hidden.
-* The Store app will not display a WinUHid installation prompt.
-
-#### Get Started With Microsoft Store Version
-
-1. Download and install Switch 2 Connect from **[Microsoft Store](https://apps.microsoft.com/store/detail/9N6VDZ4GWHH1?cid=DevShareMCLPCS)**.
-2. If you want to access WinUHid-related features, download **[WinUHid_Manager.exe](https://github.com/TommyWabg/Switch2Connect/releases/download/v1.8_MicrosoftStore/WinUHid_Manager.exe)** to install or repair WinUHid driver.
-3. Launch the app and follow the in-app setup instructions. Approve the administrator UAC prompt if Windows asks to install a supported driver.
-4. Turn on your Switch 2 controller by holding the Sync button (or pressing any button if already paired). **Do not** pair controllers manually in Windows Bluetooth settings; the app uses automatic GATT discovery.
-5. Use the settings panel at the bottom of the app to configure the available driver mode, controller layout, gyro sensitivity, and custom button mappings.
-
-<p align="Center">
-  <a href="https://apps.microsoft.com/store/detail/9N6VDZ4GWHH1?cid=DevShareMCLPCS">
-    <img width="150" alt="Get_it_from_Microsoft_Badge-01" src="https://github.com/user-attachments/assets/19016267-e0e0-428c-aa07-7878a10db9e8" alt="Microsoft Store">
-  </a>
+<p align="center">
+  <strong>Use Nintendo Switch 2 Joy-Con 2, Switch 2 Pro Controller, NSO GameCube Controller, and Mobapad M12 Pro on Windows 10/11</strong><br />
+  An independently maintained <strong>Windows 11 Fluent UI (Qt)</strong> fork of Switch 2 Connect with native Bluetooth LE, 133Hz ESP32-S3 bridge, 500Hz USB wired mode, 1000Hz gyro, DualSense audio haptics, Preserve Switch Pairing, and built-in English / Simplified Chinese UI.
 </p>
 
-##
+<p align="center">
+  <a href="https://github.com/Tsukumi233/Switch2Connect/releases/latest"><img src="https://img.shields.io/github/v/release/Tsukumi233/Switch2Connect?style=flat-square&color=9be1e6&labelColor=20252d" alt="Latest Release"></a>
+  <a href="https://github.com/Tsukumi233/Switch2Connect/releases"><img src="https://img.shields.io/github/downloads/Tsukumi233/Switch2Connect/total?style=flat-square&color=9be1e6&labelColor=20252d" alt="Total Downloads"></a>
+  <a href="https://github.com/Tsukumi233/Switch2Connect/stargazers"><img src="https://img.shields.io/github/stars/Tsukumi233/Switch2Connect?style=flat-square&color=e4896e&labelColor=20252d" alt="GitHub Stars"></a>
+  <a href="LICENSE.md"><img src="https://img.shields.io/github/license/Tsukumi233/Switch2Connect?style=flat-square&color=9be1e6&labelColor=20252d" alt="GPL-3.0 License"></a>
+  <br />
+  <a href="#system-requirements"><img src="https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20ESP32--S3%20N16R8-4cc2ff?style=flat-square&labelColor=20252d" alt="Platform: Windows 10/11 and ESP32-S3 N16R8"></a>
+  <a href="README_zh.md"><img src="https://img.shields.io/badge/UI%20languages-English%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-e4896e?style=flat-square&labelColor=20252d" alt="UI Languages: English and Simplified Chinese"></a>
+</p>
 
-### GitHub Version
-#### Pros
-* Complete feature set with built-in WinUHid detection and installation guidance.
-* Direct access to the latest release.
+<p align="center">
+  <a href="https://github.com/Tsukumi233/Switch2Connect/releases/latest"><strong>Download Latest Release</strong></a>
+  &nbsp;·&nbsp;
+  <a href="#whats-new-in-modern">What's New</a>
+  &nbsp;·&nbsp;
+  <a href="#quick-start">Quick Start</a>
+  &nbsp;·&nbsp;
+  <a href="#supported-controllers--modes">Compatibility</a>
+  &nbsp;·&nbsp;
+  <a href="#feature-overview">Features</a>
+  &nbsp;·&nbsp;
+  <a href="#esp32-s3-n16r8-guide">ESP32-S3 Guide</a>
+  &nbsp;·&nbsp;
+  <a href="#steam-input-setup">Steam Setup</a>
+  &nbsp;·&nbsp;
+  <a href="#running--building-from-source">Build from Source</a>
+</p>
 
-#### Cons
-* Not signed, so Windows Defender or other antivirus software may show an untrusted-download or flag the app as malware.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/devices-dark-en.png" />
+    <source media="(prefers-color-scheme: light)" srcset="docs/images/devices-light-en.png" />
+    <img alt="Switch 2 Connect Modern Devices page showing Switch 2 Pro Controller, merged Joy-Con 2 pair, and NSO GameCube Controller" src="docs/images/devices-dark-en.png" width="960" />
+  </picture>
+</p>
 
-  ***Note:** All releases after v1.7 are submitted to [Microsoft Security Intelligence](https://www.microsoft.com/en-us/wdsi/filesubmission) for review and removal of false-positive detections. These requests are typically processed within one to two days after a new version is published.*
+> [!NOTE]
+> **Switch 2 Connect Modern** is an independently maintained fork built on top of upstream [TommyWabg/Switch2Connect](https://github.com/TommyWabg/Switch2Connect) (v3.5 core), featuring a redesigned Qt / Windows 11 Fluent Design desktop interface, bilingual localization, Preserve Switch Pairing mode, and ongoing UX and performance improvements. Looking for the original classic interface or Microsoft Store edition? See [Upstream & Credits](#upstream--credits).
 
-* No auto-update support.
+---
 
-#### Get Started With GitHub Version
-1. Download the [latest version](https://github.com/TommyWabg/Switch2Connect/releases/latest/) of **[Switch2Connect.exe](https://github.com/TommyWabg/Switch2Connect/releases/latest/download/Switch2Connect_v3.5.exe)**.
-2. Launch the app. If the WinUHid driver is not installed, a dialog will ask to install it. If you select the USBIP driver mode in the settings, a dialog will ask to install the USBIP driver. Click **Yes** and approve the administrator UAC prompt.
-3. Once the installation completes, the setup window will close automatically, and the main application will launch.
-4. Turn on your Switch 2 controller by holding the Sync button (or pressing any button if already paired). **Do not** pair controllers manually in Windows Bluetooth settings; the app uses automatic GATT discovery.
-5. Use the settings panel at the bottom of the app to configure your preferred driver (WinUHid / ViGEmBus / USBIP) and controller layout, gyro sensitivity, and custom button mappings.
+## What's New in Modern
 
-##
+* **Windows 11 Fluent Design Interface (PySide6 / Qt):** Structured 6-page navigation (**Devices**, **Mapping**, **Gyro**, **Rumble**, **Profiles**, **Settings**), automatic Light/Dark mode, Windows DWM accent color support, DPR-aware high-DPI scaling, crisp 4-square Switch player LED indicators, unfocused scroll-wheel protection, and tuned rendering performance.
+* **English & Simplified Chinese UI:** Follows your Windows display language automatically, or switch manually under **Settings → Interface → Language** (takes effect on next launch).
+* **Preserve Switch Pairing:** Turn on **Settings → Hardware → Preserve Switch pairing** before connecting a controller already paired with your Nintendo Switch 2. Hold **SYNC** for each temporary PC session over system Bluetooth or the ESP32-S3 bridge — once disconnected from PC, press any button on the controller to reconnect straight back to your Switch 2 console without re-pairing. *(Defaults to off. If a prior PC connection already replaced the console registration, pair with the console once first.)*
+* **Redesigned Mapping, Recording & Calibration UX:** Accent-highlighted customized mappings, collapsible category picker with inline **Configure** buttons, compact keycap-pill key recorder, interactive stick & GameCube trigger (`0–255`) calibration wizards, and semantic driver health indicators.
+* **Built-in Pro Controller 2 Desktop Controls (`Pro 2 GL Desktop`):** Ready-to-use desktop control layer on a fresh install, or import [Pro2-GL-Desktop.yaml](resources/profiles/Pro2-GL-Desktop.yaml) under **Profiles → Import** with **Keep current profiles** checked.
 
-## Feature Descriptions
+<details>
+<summary><strong>Pro Controller 2 Desktop Controls Reference (<code>Pro 2 GL Desktop</code>)</strong></summary>
 
-* **Preserve Switch pairing:** Turn this on under **Settings → Hardware** before connecting a controller already paired with your Switch 2. Hold **SYNC** for each temporary PC connection over system Bluetooth or the ESP32-S3 bridge. After disconnecting from the PC, press a controller button to reconnect to the console. If a previous PC pairing already replaced the console registration, register the controller with the console once first. This option defaults to off.
+Select **Pro 2 GL Desktop** from the title-bar profile switcher (uses ViGEmBus with Xbox 360 output). Hold **GL** for desktop controls and release to resume your game; hold **GR** to aim with right-stick gyro output.
 
-* **Windows 10 Native Compatibility:** Supports Windows 10 22H2 and Windows 11. Windows 11 supports Bluetooth LE polling rates up to 70Hz, while Windows 10 is limited to 20Hz by the operating system’s BLE driver implementation.
-* **Low Latency Bluetooth Mode:** Configures Windows Bluetooth LE connections with the ThroughputOptimized mode to reduce the connection interval and controller input latency.
-* **ESP32-S3 N16R8 Low-Latency Connection:** Supports the ESP32-S3 N16R8 development board as a BLE bridge with polling rates up to 133Hz. The application provides firmware installation and repair, controller pairing through the SYNC button, and reconnection for controllers bonded to the bridge.
-* **Wired Controller Support:** Supports USB-connected Switch 2 Pro Controllers and NSO GameCube Controllers, with polling rates up to 500Hz. The **Wired Pro Controller** menu provides HidHide management, automatic discovery controls, and one-time manual scanning. For NSO GameCube Controller rumble, the application automatically selects between the available USB interfaces and falls back to the compatible path when necessary.
-* **Mobapad M12 Pro Support:** Supports Mobapad M12 Pro Joy-Cons over System Bluetooth and the ESP32-S3 N16R8 bridge. M12 Pros are detected automatically when connecting, with support for all Joy-Con 2 buttons, sticks, mouse mode, gyro, accelerometer, and rumble, and can be merged with a Joy-Con 2 of the opposite side.
-* **Multiple Driver and Emulation Backends:** Supports WinUHid, ViGEmBus, and USBIP backends. WinUHid provides Xbox One, PS4, and PS5 emulation; ViGEmBus provides Xbox 360 and PS4 emulation; USBIP provides USB-connected Switch 2 Pro Controller and DualSense emulation. The application detects missing or incomplete WinUHid and ViGEmBus installations and provides Install, Repair, and Uninstall actions. ViGEmBus can be downloaded and installed from the application after UAC authorization.
-* **Tabbed Settings Interface:** Organizes settings into Controller Mapping, Mode Shift Mapping, and Gyro Settings tabs.
-* **DualSense Audio Haptic Feedback:** The USBIP-based PS5 emulation mode exposes a four-channel audio playback endpoint for games that support DualSense audio haptics. It supports DualSense audio haptics, standard PS5 rumble, Xbox rumble translation, and adaptive-trigger feedback translated into independent HD Rumble output for the left and right triggers.
-* **Xbox One Impulse Trigger Support:** In WinUHid Xbox One emulation mode, Xbox Impulse Trigger force-feedback values from LT and RT are translated into Switch 2 high-frequency HD Rumble output. Standard gamepad rumble is emitted as the same mono signal on both physical sides, while Impulse Trigger feedback is routed as independent left and right high-frequency overlays for trigger-specific effects.
-  * **Impulse Trigger Settings:** The **Impulse Trigger Settings** button appears beside **Rumble Mode** in WinUHid Xbox One emulation mode. The floating settings window provides controls for enabling impulse feedback, selecting dynamic or fixed frequency behavior, adjusting impulse strength, and choosing a fixed frequency level.
-  * **Dynamic Frequency:** When enabled, incoming impulse strength determines both output frequency and amplitude. During the release envelope, frequency continues to follow the current decaying output strength.
-  * **Fixed Frequency:** When Dynamic Frequency is disabled, the **Frequency** slider selects the impulse output frequency independently from incoming impulse strength.
-  * **Release Envelope:** When an Impulse Trigger stop command is received, the current output decays linearly to zero over 90 ms. A new command on the same side immediately replaces the pending release.
-* **Native Motion Support (PS4/PS5 Mode):** Switching to PS4 or PS5 mode enables native motion sensor reporting via the DS4 or DualSense protocol. This provides enhanced compatibility for Steam Input and games that support native DualShock 4 or DualSense gyro features.
-* **Cemuhook UDP Server:** Sends controller motion data to compatible applications through 127.0.0.1:26760. Select Cemuhook in the Gyro Pass-through settings to enable the server.
-* **Cemuhook Gyro Sensitivity Adjustment:** Featuring a Sensitivity slider (levels 1-5) in the "Gyro Passthrough" panel. The sensitivity specifically applies a linear multiplier only to the horizontal rotation (Yaw) axis sent via the Cemuhook UDP protocol.
-  * **Level 1:** Virtual Switch 1 Joy-cons turn 360 degrees when the physical Switch 2 Joy-cons turn 360 degrees.
-  * **Level 5:** Matches real Switch 1 Joy-Con sensitivity.
-* **On-the-Fly Layout Switching:** Toggle between **Nintendo Layout** (matching physical labels) and **Xbox Layout** (standard PC positioning) directly from the UI.
-* **NSO GameCube Controller Layout Mapping:** The NSO GameCube Controller uses consistent ABXY layout mapping across Xbox, PlayStation, and Switch emulation modes. Xbox Layout maps buttons by physical position, while Switch Layout maps buttons by input function.
-* **1000Hz Interpolation:** 1000Hz interpolation loop for ultra-smooth, jitter-free gyro motion rendering with both Switch 2 Right Joy-con and Pro Controller. **Gyro Mouse** and **Joy-con Mouse** output smoother and lag-free movement at 1000Hz. Gyro data handed off to other external applications (such as third-party emulators) is transmitted at a consistent, high-frequency 1000Hz rate. This transmission is purely non-interpolated; rather than generating synthetic intermediate frames, which could introduce latency, the app simply increases the packet delivery rate of real-time physical updates to ensure maximum accuracy and zero artificial delay.
-* **In-app Gyro Control (Mouse, R Joystick & Steering):** Utilize in-app gyro control for mouse aiming, or select R Joystick and Steering options. The Steering mode reads the controller's absolute tilt (accelerometer) and maps it directly to the Left Analog Stick's X-axis. Unlike the Mouse control mode, the R Joystick and Steering modes utilize a separate In-app Gyro mapping scope where all buttons default to their standard controller inputs to prevent unexpected mouse clicks during controller emulation.
-* **9-Axis Mouse Mode (Magnetometer Support):** Uses gyroscope, accelerometer, and magnetometer data to reduce accumulated yaw drift and maintain a closer relationship between the controller’s physical orientation and mouse movement during extended play. Magnetic correction is applied gradually during suitable motion and is suspended when the surrounding magnetic field or calculated heading is unreliable.
-* **6-Axis Mouse Mode:** Uses gyroscope and accelerometer data without magnetic correction, providing motion control that is unaffected by nearby magnetic interference. Mouse movement remains horizon-aligned regardless of controller tilt, while long-term yaw drift remains dependent on gyro calibration and sensor accuracy.
-* **Stick Assist:** Allows the right thumbstick to work alongside gyro aiming.
-* **In-App Gyro Always Active:** An On/Off setting in the In-app Gyro panel that enables the In-app Gyro without assigning it to a controller button. Always Active acts as an additional Tap trigger, so mapped In-app Gyro buttons can still toggle the In-app Gyro. Selecting On opens the In-app Gyro pop-up window, where Always Active has its own Trigger Deadzone and Trigger Dampening settings; when several triggers are active, the settings of the trigger most recently turned on and still on are applied.
-* **In-App Gyro Trigger Deadzone:** Configurable within the In-App Gyro mapping pop-up window. Assign one or more buttons to apply a dedicated Trigger Deadzone while In-App Gyro is active. Users can customize the deadzone amount, gyro pause duration after button press and release, and how long the deadzone effect remains active after release. This helps reduce unintended gyro movement caused by button presses, releases, or controller vibration.
-* **In-App Gyro Trigger Dampening:** Configurable within the In-App Gyro mapping pop-up window. Assign one or more buttons to proportionally reduce gyro sensitivity by a customizable percentage. Users can also customize how long the dampening effect remains active after the assigned button is released, allowing smoother control during aiming, steering, or other gyro-based actions.
-* **In-app Gyro Lock:** A dedicated mapping option to pause gyro control while remaining in In-app Gyro mode, supporting both Hold and Tap activation logic.
-* **Gyro Pass-through:**
-  * **9-Axis Assist:** Uses magnetometer-assisted motion processing to reduce accumulated yaw drift in pass-through gyro output. Correction is limited according to motion and magnetic-field confidence, pauses during unreliable conditions, and resumes gradually after the field has recovered. When disabled, pass-through uses gyroscope and accelerometer data only.
-  * **Horizon Lock:** Applies roll compensation and maintains a horizontal reference while suppressing roll output.
-  * **Adjustable Soft Deadzone Sliders:** Provides separate soft-deadzone controls for In-App Gyro and pass-through motion. Output starts from zero at the configured threshold to avoid a step change.
-* **Gyro Calibration:** **Calibrate Gyro** button to calculate and permanently save sensor bias, eliminating gyro drift.
-* **Magnetometer Calibration:** **Calibrate Mag** button for 9-axis accuracy. Perform a "figure-8" motion to calibrate the magnetometer (with a [quick link](https://youtu.be/J_cZnPcW-Yw?si=QWSizI49NQ_5OkA7) to a video tutorial).
-* **Dual Joy-con Gyro (DJG):** Featuring a gyro fusion system that combines motion data from both Left and Right Joy-cons when used as a merged pair for stutter-free aiming when ratcheting. This system designates a "Dominant" side for spatial orientation and uses the "Sub" side as an accelerator for larger movements. A magnitude threshold of 30 is applied to the sub side. It contributes to acceleration only when the dominant side exceeds this threshold. Sub side acceleration is strictly capped to a maximum of 2x the dominant movement, and its opposite directional movement will be ignored. When the dominant side's gyro is turned off, the sub side takes over control.
-  * Navigate to the Dual Joy-Con Gyro (DJG) panel.
-  * Click the DJG toggle to ON to enable the fusion engine.
-  * Set the Dominant Side to Left or Right. The dominant side acts as the primary reference for direction and gravity, while the sub side provides acceleration.
-* **DJG Trigger Mapping:** Featuring a dedicated "DJG" option in the Extra Button Mapping settings.
-  * Assign the "DJG" action to any available extra button to serve as the hardware trigger for DJG features.
-  * Pressing this mapped button during gameplay will execute the action defined by the current DJG Control Mode and DJG Activation settings.
-* **DJG Control Modes:** Three modes to dictate how the mapped DJG trigger button behaves during gameplay.
-  * **Switch Dominant Side:** Swap the Dominant and Sub roles between the Left and Right Joy-cons. Both sides are forced to be active upon switching.
-  * **Switch Gyro Side:** Turn off the current gyro and activate the opposite Joy-Con's gyro exclusively. The Dominant Side setting syncs automatically.
-  * **Single Side Toggle:** Toggles the gyro tracking state of one Joy-Con independently. A DJG trigger mapped on the Left Joy-Con controls the L Gyro, while a trigger mapped on the Right Joy-Con controls the R Gyro. Select **Dominant Side: Left** or **Right** to choose the primary side. Select **Dominant Side: None** to combine enabled motion input from both Joy-Cons directly while allowing DJG controls to manage each side.
-* **DJG Activation Types:** Trigger behavior options to support different input styles.
-  * Toggle: Switch the DJG state once per button press.
-  * Hold: Switch the DJG state when the button is pressed, and revert to the original state when the button is released.
-* **Per-Controller Joystick Deadzones:** Configure left and right joystick deadzones independently for Pro Controller, Joy-Con, and NSO GameCube Controller. Each controller family stores its own deadzone values, with an option to link or separate the left and right joystick settings.
-* **Full Controller Remappability:** All buttons (including extra buttons like GL, GR, SL_L, SL_R, SR_L, SR_R, NSO GCN L/R Analog Trigger Click, Home, Capture, and Chat) can be fully remapped to Switch inputs, PlayStation inputs, In-app controls, Windows controls, mouse clicks, or recorded custom input. Joysticks can also be remapped to L/R Joystick, WASD, mouse controls, or custom inputs. The mapping interface features a categorized pop-up window to streamline the selection process.
-* **Joy-Con IR Sensor Mapping:** Each Left and Right Joy-Con IR Sensor can be configured as an independent physical input. Per-side settings include Function mapping, Activation Threshold, IR Mouse sensitivity, mouse-button mappings, and scrolling. IR Mouse output follows the active profile’s mouse output selection.
-* **Advanced Custom Input Remapping:** Featuring a powerful  "Custom" mapping feature. Users can record and assign any complex combination of keyboard keys, mouse clicks, or controller buttons to a single input. This flexible system supports both "Tap" (fires the recorded sequence momentarily) and "Hold" (sustains the sequence for as long as the button is pressed) modes.
-  * Click the dropdown menu and select the "Custom" option.
-  * Press and hold your desired combination of keyboard keys, mouse clicks, and/or controller buttons simultaneously.
-  * Release all inputs. The recording will automatically stop and save your sequence.
-  * Click the adjacent toggle button to switch between Tap (triggers the sequence once) and Hold (keeps the sequence pressed as long as you hold the controller button).
-  * Click the X button to remove custom input and fall back to the default.
-* **Mode Shift Mapping System:** Applies an alternative button mapping layer utilizing the In-app Gyro mapping store. The Mode Shift layer is activated via a dedicated mapping option supporting both Hold (active while held) and Tap (toggle) logic. Tap and Hold share a unified state machine, where a Hold action temporarily inverts a Tap-entered Mode Shift. Additionally, entering In-app Gyro mode can automatically apply the Mode Shift layer based on per-profile Gyro Control settings.
-* **Emulation-Specific Mapping Categories:** Stores button mappings and rumble settings separately for Xbox, PS4, PS5, and Switch 2 emulation modes. The corresponding configuration is loaded when the emulation mode changes.
-* **Profile-Based Keyboard and Mouse Output:** Provides independent Win32 API and WinUHid Virtual HID output selection for each profile. Keyboard mappings can operate through a virtual HID keyboard, while gyro, joystick, IR, mapped mouse buttons, and scrolling can operate through a separate virtual HID mouse for each connected controller. Win32 API output is used when WinUHid is unavailable.
-* **Custom Mapping Profile System:** A comprehensive profile management system allows users to create, rename, import, export, reset, delete, and switch between multiple configurations. Each profile persistently stores button mappings, emulation mode, and driver settings. Profiles can be managed via a dedicated pop-up window that also configures the "Change Profile List" and "Profile Switching Combo" inputs. Features three seamless profile switching methods:
-  * Profile Switching Combo: Users can record a custom Profile Switching Combo Trigger and assign specific Combo inputs for dedicated profiles. Pressing the Trigger input and a profile's Combo input simultaneously instantly switches to that dedicated profile. Both inputs function as standard mappings when not combined.
-  * Auto Change Profile: Automatically switches to the selected checked profile in the Change Profile List after 2 seconds of trigger inactivity.
-  * Manual Change Profile: Opens a selection notification. Navigate through the checked profiles using the L/R joysticks or Dpad Up/Down, and use the current Xbox/Switch layout A to confirm or B to cancel.
-    * Auto/Manual Mode Setting: Toggle between Auto and Manual modes via the pop-up window by clicking the "Change Profile" button.
-  * Configuration Import and Export: Selected profiles can be exported to or imported from `.yaml` files. Imports can retain existing profiles and resolve duplicate application assignments. Machine-specific information such as Power Saving settings, driver status, window placement, and device caches remains local to each installation.
-  * Controller Data Transfer: Controller-specific settings, including calibration data, can be included when importing or exporting configurations.
-* **Assign Profile To Application:** Featuring profile auto-switching based on active foreground application. Bind one or more executable files (.exe) to a profile; when any of those applications become the focused window, the profile automatically activates.
-* **Dynamic Split & Merge System:** The  **Split** and **Merge** features allow you to detach combined Joy-cons into two individual controllers or combine single Joy-cons into one unified virtual gamepad without restarting.
-* **Vertical & Horizontal Hold Modes Switch (V/H):** Featuring V/H switch buttons, allowing users to toggle between Vertical (standard upright) and Horizontal (sideways) hold modes for single Joy-cons.
-* **Per-Joy-Con V/H Mode Persistence:** The application records and remembers whether each single Joy-Con is held vertically or horizontally. Layout preferences (Vertical or Horizontal) are dynamically mapped to each controller's Bluetooth MAC address and saved in `config.yaml`.
-* **Dual-Controller Gyro Selection (L/R Gyro):** When using a pair of Joy-Cons as a single virtual controller, you can manually select which Joy-con (Left or Right) provides the motion data. This allows for greater flexibility, letting you choose your preferred hand for gyro aiming or motion controls.
-* **Customizable Rumble Strength:** Adjusts vibration intensity from 0 to 10.
-* **Rumble Frequency Slider:** Selects the vibration frequency used for translated rumble output.
-* **Rumble Delay Configuration:** Adds a configurable delay in milliseconds for synchronizing vibration with game audio.
-* **Rumble Mode Selection:** Switches between Xbox-style translated rumble, Switch HD Rumble output, and SDL3 Native rumble.
-  * Xbox Mode: Tailored for standard PC games to simulate dual-motor rumble by activating dynamic frequency scaling and high-frequency masking to mimic traditional gamepad motors.
-    * Strength 5 + Frequency 10 emulates the feel of a DualSense Edge controller.
-    * Strength 10 + Frequency 10 emulates the rumble of an Xbox Elite Series 1 Controller.
-  * Switch Mode: Mimics the native Switch HD Rumble (LRA) experience. It bypasses custom frequency scaling and masking, routing raw frequency data directly to the controller for a tighter, softer, and more detailed tactile feedback. Best suited for native Nintendo game emulations.
-  * SDL3 Native Mode: Available in Switch 2 Emu Mode. Forwards the HD Rumble signal provided by SDL3 to the Pro Controller and Joy-Con without strength or frequency processing, applying only SDL3's own amplitude cap. The Strength and Frequency sliders are not used in this mode, and the NSO GameCube Controller is not supported. It's recommended to use this mode only with SDL3-based platforms and games.
-* **Interactive Controller Identification:** Featuring a dedicated **Vibrate** button for each player slot. This allows for instant physical feedback, helping you quickly identify which Joy-Con belongs to which player in a multiplayer setup.
-* **Haptic & OS Integration:** Featuring rumble feedback (including a connection confirmation rumble) and mapping the Capture button to native Windows screenshots (`Win + PrtScn`).
-* **One-Click Disconnect:** Featuring a convenient 'X' button to the top right of each connected controller's UI block. You can manually disconnect specific controllers directly from the interface without needing to power them off physically.
-* **Auto-Disconnect Options:** Featuring a 3-way Auto-Disconnect toggle (OFF, Inactive, Absolute).
-  * Inactive: tracks physical button and stick inputs to automatically disconnect idle controllers while keeping active players connected.
-  * Absolute: tracks the overall time each controller is connected to the app and disconnects the ones that reach the time limit.
-* **Driver Management Controls:** Provides Install, Repair, and Uninstall actions for the selected WinUHid, ViGEmBus, or USBIP backend. Driver status is determined from the active device, Driver Store package, service registration, and runtime availability instead of saved configuration alone.
-* **ESP32-S3 N16R8 Driver Manager:** Provides firmware installation, repair, and deletion, BOOT and OTG status monitoring, reconnection handling, and flash diagnostics. The Flashing Port selector supports automatic detection or manual COM port selection, prioritizes verified ESP32-S3 devices, remembers the selected device across application restarts and COM port changes, and avoids selecting unrelated serial devices.
-* **Power Saving:** Provides three power-saving levels.
-  * **Off:** Keeps all controller input, motion, vibration, scanning, and background status functions enabled.
-  * **Auto:** Reduces idle CPU activity while retaining buttons, sticks, triggers, motion controls, and controller scanning. HD Rumble, Audio Haptics, and Impulse Trigger feedback may be delayed, interrupted, or occasionally lost.
-  * **Full:** Retains buttons, sticks, triggers, and non-motion mappings while disabling vibration output, Gyro Pass-Through, In-app Gyro, DJG, IR Mouse, and Joystick Mouse movement. Periodic ESP32 and Wired/HidHide status checks are suspended. Automatic controller scanning pauses after 1 Pro/NSO GameCube Controller or 2 Joy-Con controllers are connected.
-* **Run at Startup:** Automatically launches the application with Windows.
-* **Start Minimized:** Starts the application in the system tray.
-* **Hide to System Tray:** Minimizes the application to the Windows system tray.
-* **Controller UI Navigation:** Use the left joystick or D-pad to navigate the application interface. The selected UI element is indicated by a white outline, and the outline hides after mouse interaction or when Navigation mode is exited with the B button.
-  * **Active Window Focus:** When a floating window or pop-up dialog is open, navigation remains within that active top-level interface.
-  * **Return Selection:** Pressing B closes the active floating window and returns selection to the control that opened it. Re-entering Navigation mode restores the last selected control.
-  * **UI Component Interaction:** Press A to activate buttons or open dropdown menus. Press B to close an open floating window or exit Navigation mode.
-  * **Text Input Adjustment:** Text input fields support value adjustment with the right joystick or by holding A while using the left joystick. Continuous adjustment accelerates while the input is held.
-  * **Slider and Time Input Adjustment:** Sliders can be adjusted with the right joystick or A plus the left joystick.
-* **Window Position Persistence:** Saves and restores the main window position.
-* **In-App UI Scale Control:** A slider for adjusting the application interface from 1.0× to 2.0× using the scale control at the bottom of the main window. The selected scale is saved and restored automatically.
-  * **Monitor-Aware Layout:** Automatically adjusts the window to the active monitor’s resolution and available work area.
-  * **Content Fitting:** Automatically expands the window width when required and provides scrolling when content exceeds the available height.
-* **Standalone Executable (.exe):** Includes the required Python runtime and application dependencies; a separate Python installation is not required.
+| Input | Action (While Holding **GL**) | Action (Normal Game Layer) |
+| :--- | :--- | :--- |
+| **Left Stick** | Move mouse cursor | Left analog stick |
+| **Right Stick** | Scroll page (Up/Down) | Right analog stick |
+| **ZL / ZR** | Left click (hold to drag) / Right click | Left / Right trigger |
+| **Right Stick Click** | Middle click | Right stick click |
+| **A / B** | `Enter` / `Escape` | Standard A / B |
+| **X / Y** | Copy (`Ctrl+C`) / Paste (`Ctrl+V`) | Standard X / Y |
+| **L / R** | Browser Back / Forward | Standard L / R |
+| **D-Pad** | Arrow keys | Standard D-Pad |
+| **+ / −** | Switch windows / On-screen keyboard | Standard + / − |
+| **Capture** | Print Screen | `F12` (Steam screenshot) |
+| **GR** | — | Hold for right-stick gyro aiming |
+
+</details>
+
+<details>
+<summary><strong>More Modern UI Screenshots (Mapping, Gyro, Settings)</strong></summary>
+
+<br />
+
+| Controller Mapping & Back Buttons | 1000Hz Gyro, 9-Axis & DJG |
+| :---: | :---: |
+| ![Mapping page](docs/images/mapping-dark-en.png) | ![Gyro page](docs/images/gyro-dark-en.png) |
+
+| Hardware, Preserve Switch Pairing & App Settings |
+| :---: |
+| ![Settings page](docs/images/settings-dark-en.png) |
+
+</details>
+
+---
+
+## Quick Start
+
+1. **Download:** Grab the latest `Switch2Connect_*.exe` from [**GitHub Releases**](https://github.com/Tsukumi233/Switch2Connect/releases/latest). No separate Python installation is required.
+2. **Install Virtual Controller Driver:** Launch the app. It detects whether your selected driver (**WinUHid**, **ViGEmBus**, or **USBIP**) is missing or incomplete and provides one-click **Install / Repair** prompts (approve the Windows UAC administrator prompt when asked).
+3. **Connect Your Controller:** Hold the **SYNC** button on your Switch 2 controller (or press any button if already paired with this PC/bridge).
+   * **Important:** **Do not** pair controllers manually in Windows Bluetooth Settings — Switch 2 Connect uses automatic BLE GATT discovery.
+   * Want to keep your Switch 2 console pairing intact? Enable **Settings → Hardware → Preserve Switch pairing** *before* holding **SYNC**.
+4. **Configure:** Use the **Devices** page to pick your driver, emulated controller type, and button layout, then fine-tune mappings, gyro, rumble, and per-app profiles from the left navigation bar.
+
+> [!TIP]
+> Because releases from this independent fork are unsigned open-source builds, Windows Defender SmartScreen may display an "unrecognized app" warning on first run. You can verify the source code or [build the executable yourself](#running--building-from-source).
+
+---
+
+## Supported Controllers & Modes
+
+| Category | Supported Hardware / Backends | Details |
+| :--- | :--- | :--- |
+| **Controllers** | Switch 2 Pro Controller, Switch 2 Joy-Con 2 (L/R), NSO GameCube Controller, Mobapad M12 Pro | Joy-Con 2 supports merged pair, split single-hand (Vertical / Horizontal), and mixed L/R pairing with Mobapad M12 Pro. |
+| **Connection & Polling Rate** | **System Bluetooth LE** (up to **70Hz** on Win 11 / **20Hz** on Win 10)<br />**ESP32-S3 N16R8 Bridge** (up to **133Hz**)<br />**USB Wired** (up to **500Hz** for Pro 2 & NSO GameCube) | Uses Windows `ThroughputOptimized` BLE mode for lower wireless latency; wired mode includes integrated HidHide management. |
+| **WinUHid Backend** | Emulates **Xbox One** (with Impulse Triggers), **PS4 (DS4)**, **PS5 (DualSense)** | Also powers Virtual HID keyboard & mouse output for games that block standard Win32 input. |
+| **ViGEmBus Backend** | Emulates **Xbox 360**, **PS4 (DS4)** | Can be downloaded and installed automatically in-app after UAC authorization. |
+| **USBIP Backend** | Emulates **Switch 1 Joy-Con / Pro**, **Switch 2 Pro Controller**, **PS5 DualSense (with Audio Haptics)** | Exposes a 4-channel DualSense audio haptic playback endpoint and native Switch 2 / SDL3 HD Rumble support. |
+
+---
+
+## Feature Overview
+
+### Connectivity & Hardware
+* **Preserve Switch Pairing:** Temporary PC connection mode over system Bluetooth or ESP32-S3 that avoids overwriting your Switch 2 console pairing.
+* **Windows 10 & 11 Native BLE + Low-Latency Mode:** Supports Windows 10 (22H2+, 20Hz OS BLE limit) and Windows 11 (up to 70Hz) with `ThroughputOptimized` connection parameters.
+* **ESP32-S3 N16R8 Low-Latency BLE Bridge (133Hz):** Built-in firmware manager (**Settings → Hardware → ESP32-S3 bridge**) for flashing, repairing, and deleting firmware, BOOT/OTG monitoring, smart COM port auto-detection, and controller bonding.
+* **Wired USB Controller Support (500Hz):** USB support for Switch 2 Pro Controller and NSO GameCube Controller with automatic USB interface fallback for GameCube rumble, auto/manual scanning, and integrated **HidHide** cloaking under **Settings → Hardware → Wired controller**.
+* **Mobapad M12 Pro Support:** Automatic detection over system Bluetooth and ESP32-S3 with full buttons, sticks, mouse mode, gyro, accelerometer, rumble, and cross-side merging with an official Joy-Con 2.
+
+### Virtual Drivers, Rumble & Haptics
+* **Unified Driver Management:** Live status verification from active devices, Driver Store packages, services, and runtime availability with one-click **Install / Repair / Uninstall** for WinUHid, ViGEmBus, USBIP, and HidHide.
+* **DualSense Audio Haptic Feedback (USBIP PS5 Mode):** Exposes a 4-channel audio playback endpoint supporting DualSense audio haptics, standard PS5 rumble, Xbox rumble translation, and adaptive-trigger feedback translated into independent left/right HD Rumble.
+* **Xbox One Impulse Triggers (WinUHid Xbox One Mode):** Translates LT/RT impulse force feedback into independent left/right high-frequency HD Rumble overlays, with configurable strength, **Dynamic** or **Fixed** frequency, and a smooth 90 ms linear release envelope (**Rumble → Impulse triggers**).
+* **Customizable Rumble Engine:** Adjustable strength (`0–10`), frequency (`1–10`), audio-sync delay (ms), and three rumble modes:
+  * **Xbox Mode:** Dynamic frequency scaling and high-frequency masking to emulate dual-motor controllers (*Strength 5 + Frequency 10* ≈ DualSense Edge; *Strength 10 + Frequency 10* ≈ Xbox Elite Series 1).
+  * **Switch Mode:** Direct LRA HD Rumble frequency routing for authentic Nintendo tactile feel.
+  * **SDL3 Native Mode (Switch 2 Emu):** Forwards SDL3 HD Rumble directly to Pro Controller 2 and Joy-Con 2 (not supported on NSO GameCube Controller).
+* **Controller Ping / Identification:** Dedicated **Ping** button on each player card vibrates that controller to identify players in multiplayer sessions.
+
+### Motion Controls, Gyro & Magnetometer
+* **1000Hz Gyro Engine:** Smooth 1000Hz interpolation loop for **Gyro Mouse** and **Joy-Con IR Mouse**, paired with non-interpolated 1000Hz real-time packet forwarding to external emulators with zero synthetic delay.
+* **Native DS4 / DualSense Motion & Cemuhook UDP Server:** Native motion reporting in PS4/PS5 modes for Steam Input and compatible games, plus a **Cemuhook UDP** server on `127.0.0.1:26760` with horizontal Yaw sensitivity levels (`1–5`, where Level 1 = 1:1 rotation and Level 5 = Switch 1 Joy-Con sensitivity).
+* **In-App Gyro Control (Mouse, R Joystick & Steering):** Aim with mouse, map to right stick, or steer with absolute accelerometer tilt mapped to Left Stick X. R Joystick and Steering use a separate mapping scope so standard controller buttons remain intact.
+* **9-Axis (Magnetometer) & 6-Axis Modes:** Choose magnetometer-assisted 9-axis tracking to reduce long-term yaw drift (with automatic confidence gating against magnetic interference), or pure 6-axis horizon-aligned tracking.
+* **Pro Gyro Aiming Controls:**
+  * **Stick Assist:** Blend right thumbstick input alongside gyro aiming.
+  * **Always Active, Gyro Lock, Trigger Deadzone & Trigger Dampening:** Configure always-on gyro, hold/tap gyro lock, button-triggered deadzones (with press/release pause and tail duration to stop click jitter), and proportional sensitivity dampening while firing or steering.
+  * **Gyro Pass-Through Refinements:** Independent **9-Axis Assist**, **Horizon Lock** (roll compensation), and smooth **Soft Deadzone** sliders.
+* **Dual Joy-Con Gyro (DJG):** Combines both Joy-Con gyros when merged for stutter-free ratcheting — a **Dominant** side anchors orientation while the **Sub** side accelerates fast sweeps (threshold 30, capped at 2×, opposing motion ignored). Includes dedicated **DJG** trigger mapping with **Toggle / Hold** activation and three modes: **Switch Dominant Side**, **Switch Gyro Side**, and **Single Side Toggle** (including `Dominant Side: None` for direct dual-side fusion).
+* **Gyro & Magnetometer Calibration:** Permanent sensor bias calibration directly from the **Devices** / **Gyro** pages and controller menus.
+
+### Remapping, Joy-Con & Profiles
+* **Full Remappability & Custom Input Recording:** Remap every button — including **GL, GR, SL_L, SL_R, SR_L, SR_R, C (Chat), Home, Capture**, and **NSO GameCube L/R Analog Trigger Click** — as well as joysticks (L/R Stick, WASD, Mouse, Scroll Wheel) and **Joy-Con IR Sensors** (per-side threshold, IR Mouse sensitivity, clicks, scroll). Record arbitrary multi-key keyboard/mouse/gamepad combos with **Tap** or **Hold** playback.
+* **Mode Shift Layer & Emulation-Specific Categories:** Hold or Tap to activate an alternate button layer (or auto-activate with In-app Gyro), with independent mapping & rumble categories stored per emulation mode (Xbox, PS4, PS5, Switch 2).
+* **On-the-Fly Layout Switching & Per-Controller Deadzones:** Instant toggle between **Xbox** and **Switch** face-button layouts (including consistent NSO GameCube ABXY mapping), plus independent L/R joystick deadzones (linked or separate) saved per controller family.
+* **Profile-Based Keyboard & Mouse Output:** Choose per-profile **Win32 API** or **WinUHid Virtual HID** keyboard and mouse backends (falls back to Win32 API when WinUHid is unavailable).
+* **Profile Management & Auto-Switching:** Create, rename, reset, delete, import, and export `.yaml` profiles (optionally including controller calibration data). Switch seamlessly via:
+  * **Per-Application Auto-Switch:** Bind one or more `.exe` targets to activate profiles automatically when focused.
+  * **Profile Switching Combo:** Press a custom trigger + profile key combo for instant switching.
+  * **Auto / Manual Change Profile Overlay:** Cycle checked profiles automatically after 2s idle or pick interactively via an on-screen overlay.
+* **Dynamic Joy-Con Split/Merge, V/H Persistence & L/R Gyro:** Split or merge Joy-Cons without restarting, switch single Joy-Cons between **Vertical** and **Horizontal** hold (persisted per Bluetooth MAC address), and choose Left or Right Joy-Con for merged gyro input.
+
+### Desktop & Power Features
+* **Auto-Disconnect & One-Click Disconnect:** Disconnect any controller from its player card menu, or enable 3-way **Auto-Disconnect** (`Never`, `When idle`, `After time`).
+* **3-Level Power Saving:** **Off** (lowest latency, all features active), **Auto** (reduces idle CPU usage while keeping controls/motion/scanning; haptics may occasionally drop), and **Full** (buttons/sticks/non-motion mappings only; disables rumble, motion, and background polling once controllers are connected).
+* **Windows Integration:** Run at startup, start minimized, hide to system tray, configurable close button behavior (`Quit` or `Hide to tray`), Capture button → Windows screenshot (`Win + PrtScn`), window geometry persistence, and standalone `.exe` distribution.
+
+---
 
 ## Known Limitations
 
-* **No Amiibo Support:** Amiibo support is not implemented.
-* **No Switch 2 Pro Controller Audio Support:** Wireless audio transmission for the Switch 2 Pro Controller headphone jack and microphone is not supported.
-* **No Working NSO GameCube Controller Gyro:** Gyro data from the NSO GameCube Controller cannot be decoded correctly.
-* **No NSO GameCube Controller Rumble Brake & Strength Difference:** The Rumble Motor Brake command is not known, so PWM-based rumble strength control cannot be implemented correctly. Only basic rumble motor on/off control is currently implemented.
-* **No Switch 2 Joy-Con Charging Grip Back Buttons Support:** Back buttons on the Switch 2 Joy-Con Charging Grip are not supported.
-* **No Additional Controller Support:** There are no plans for this fork to support any controller other than Nintendo's official Switch 2 controllers and Mobapad M12 Pro Joy-Cons, including Switch 1 controllers and other 3rd-party controllers.
-* **Mobapad M12 Pro Limitations:** The battery level always shows full, and no magnetometer data is available.
+* **No Amiibo Support:** NFC / Amiibo reading and writing are not implemented.
+* **No Switch 2 Pro Controller Wireless Audio:** Wireless audio for the Switch 2 Pro Controller headphone jack and microphone is not supported.
+* **No NSO GameCube Controller Gyro:** Gyro packets from the NSO GameCube Controller cannot be decoded yet.
+* **NSO GameCube Controller Rumble:** The hardware rumble brake command is unknown, so only basic on/off rumble is supported without variable PWM strength.
+* **No Charging Grip Back Buttons:** Back buttons on the Switch 2 Joy-Con Charging Grip are not supported.
+* **Supported Hardware Scope:** This fork targets official Nintendo Switch 2 controllers and Mobapad M12 Pro Joy-Cons only; Switch 1 controllers and other third-party pads are not planned.
+* **Mobapad M12 Pro Limitations:** Battery always reports full, and no magnetometer data is available.
+
+---
 
 ## System Requirements
 
-* **Operating System:** Windows 10 (22H2 or above) or Windows 11.
-    * *Note:* **Windows 11 is highly recommended** for the best experience. It supports a maximum Bluetooth LE polling rate of **70Hz**, while Windows 10 is limited to **20Hz** due to the lack of OS driver support for the BLE protocol.
-* **Bluetooth Hardware:** Bluetooth 5.0 or above is required for stable connectivity and low-latency performance. The optional ESP32-S3 N16R8 is highly recommended for reaching 133Hz, bringing the native Switch 2 console experience to PC.
-* **Driver:** [lurebat's WinUHid driver](https://github.com/lurebat/WinUHid) is required for Xbox One, PS4, and PS5/DualSense controller emulation. [nefarius/ViGEmBus](https://github.com/nefarius/ViGEmBus) is required for Xbox360 and PS4 controller emulation. [usbip-win2 driver](https://github.com/vadimgrn/usbip-win2) is required for Switch 1 Joy-Cons/Pro Controller, Switch 2 Pro Controller, and PS5/DualSense (with audio haptics) controller emulation.
-    * *Auto-Installation:* The app will automatically detect if the selected driver (WinUHid, ViGEmBus, or USBIP) is missing and guide you through a one-click installation (requires administrator privileges) or automatically download and install for ViGEmBus.
+* **OS:** Windows 10 (22H2 or later) or **Windows 11 (highly recommended)**.
+  * Windows 11 supports Bluetooth LE polling rates up to **70Hz**; Windows 10 is capped at **20Hz** by the OS BLE stack.
+* **Bluetooth / Bridge:** Bluetooth 5.0+ adapter for stable low-latency wireless play. For console-grade **133Hz** wireless polling, an **ESP32-S3 N16R8** board is strongly recommended.
+* **Virtual Controller Drivers** *(auto-detected with one-click in-app installation/repair)*:
+  * [WinUHid](https://github.com/lurebat/WinUHid) — Xbox One, PS4, PS5 emulation & Virtual HID keyboard/mouse
+  * [ViGEmBus](https://github.com/nefarius/ViGEmBus) — Xbox 360 & PS4 emulation
+  * [usbip-win2](https://github.com/vadimgrn/usbip-win2) — Switch 1, Switch 2 Pro, & PS5 DualSense (with Audio Haptics) emulation
 
-### ESP32-S3 N16R8
+---
 
-<img width="447" height="235" alt="ESP32-S3 N16R8 Guide" src="https://github.com/user-attachments/assets/6bb295fb-bc2c-4cb4-b859-ead65429ee64" />
+## ESP32-S3 N16R8 Guide
 
-* **ESP32-S3 N16R8 Firmware Installation Guide:**
-
-1.  Hold the boot button on the ESP32-S3 N16R8 board.
-2.  Plug in the ESP32-S3 N16R8 board's OTG  port via USB-C to the PC while holding the boot button.
-3.  In the app, click the **[ESP32-S3 N16R8 Driver]** button.
-4.  Click click **[Install]** and wait until finish installing.
-5.  Unplug and plug the ESP32-S3 N16R8 board.
-6.  Reconnect any controllers previously paired via the system BLE by pressing SYNC.
-
-* **ESP32-S3 N16R8 Buying Guide:**
-1.  Search for development boards strictly labeled as **ESP32-S3 N16R8**. This ensures the board contains 16MB Flash and 8MB PSRAM, which is necessary for handling complex tasks and controller connections. Avoid any boards labeled as "N8R2", "N8R8", or standard "ESP32".
-2.  Select the **ESP32-S3-WROOM-1** version if you want a built-in PCB antenna. This is the recommended, plug-and-play choice for standard plastic enclosures. Only choose the ESP32-S3-WROOM-1U version if you are using a metal case or require an external antenna to extend the Bluetooth/Wi-Fi range.
-3.  Verify that the board features an **OTG USB port** (often a dual USB-C design). The OTG port is strictly required for data transfer and firmware installation.
-
-## Important Setting for Steam Users:
-Because this app emulates both Xbox One and PS4/PS5 controllers, Steam Input might try to "help" by applying its own layout overrides, which can double-swap your buttons and mess up your in-game controls! 
-**To ensure your layout stays consistent:**
-1. Go to **Steam** > **Settings** > **Controller** > **Show Advanced Settings**.
-2. Make sure "**Enable Steam Input for Xbox controllers**" is turned **ON**.
-3. Make sure "PlayStation Controller Support" is set to **Enabled**. (**NOT** Enabled in Games w/o Supports)
-4. Now the Switch2Connect app will handle the layout switching for you!
-
-## Gyro Calibration Guide
-
-To ensure maximum precision and eliminate "cursor drift," follow these steps to calibrate 6-axis gyro:
-1.  **Stationary Placement:** Place your Pro Controller on a completely flat, stable surface. **Do not touch or move it during the process.**
-2.  **Trigger Calibration:** Click the **[Calibrate Gyro]** button in the settings panel.
-3.  **Wait for Countdown:** The UI will display a countdown (`Calibrating (2..)`). 
-4.  **Completion:** Once the button displays `Calibration Done`, the software has calculated the hardware bias and saved it. You do not need to recalibrate unless you experience new drifting issues.
-
-## Mag Calibration Guide
-
-To achieve drift-free 9-axis tracking, follow these steps to calibrate the magnetometer:
-1.  **Trigger Calibration:** Click the **[Calibrate Mag]** button in the settings panel. The button will turn orange and display `Stop Mag Calib`.
-2.  **Figure-8 Motion:** Hold the controller and move it continuously in a **"figure-8"** pattern in the air. Ensure you rotate the controller across all three axes to capture the full magnetic field range.
-3.  **Reference Video:** If you are unsure of the motion, click the [**'figure 8'** link](https://youtu.be/J_cZnPcW-Yw?si=QWSizI49NQ_5OkA7) in the UI to watch a short demonstration video.
-4.  **Save & Finish:** After performing the motion for about 5-10 seconds, click the **[Stop Mag Calib]** button to save the calibration data. The software will now use the new magnetic bias for stabilized orientation.
-
-## Support This Project
-
-Built with a user-experience-first mindset, this project has reached a mature and comprehensive state and will remain completely free to use forever.
-
-If you are highly satisfied when gaming with this app, please consider leaving a tip. Any financial "thank you" is incredibly appreciated!
-
-<p align="left">
-  <a href="https://ko-fi.com/tagayama">
-    <img width="200" src="https://storage.ko-fi.com/cdn/brandasset/v2/support_me_on_kofi_beige.png?_gl=1*1ndc5yc*_gcl_au*MTAzOTY3NTA1Ni4xNzgyODE2Nzkx*_ga*MTQ5NTE2MDk5MC4xNzgyODE2Nzky*_ga_M13FZ7VQ2C*czE3ODQzMDg3NDckbzQ0JGcxJHQxNzg0MzA5NTQxJGo1OSRsMCRoMA.." alt="ko-fi">
-  </a>
+<p align="center">
+  <img width="447" height="235" alt="ESP32-S3 N16R8 wiring and port guide" src="https://github.com/user-attachments/assets/6bb295fb-bc2c-4cb4-b859-ead65429ee64" />
 </p>
 
-Happy gaming, and thank you for your generous support!
+### Firmware Installation
+1. Hold the **BOOT** button on your ESP32-S3 N16R8 board.
+2. While holding **BOOT**, plug the board's **OTG USB-C port** into your PC.
+3. Open **Settings → Hardware → ESP32-S3 bridge → Manage firmware…** inside Switch 2 Connect Modern.
+4. Click **Install** and wait until flashing completes.
+5. Unplug and reconnect the ESP32-S3 N16R8 board.
+6. Reconnect controllers previously paired via system Bluetooth by pressing **SYNC**.
 
-## Credit
-**This project is developed based on and has been extensively modified from [Nadeflore/switch2-controllers](https://github.com/Nadeflore/switch2-controllers). I would like to thank the original author for her foundational work.**
-* **[Nadeflore/switch2-controllers](https://github.com/Nadeflore/switch2-controllers):** The core foundation of this project.
-* **[TheFrano/joycon2py](https://github.com/TheFrano/joycon2py), [german77/JoyconDriver](https://github.com/german77/JoyconDriver), [darthcloud/BlueRetro](https://github.com/darthcloud/BlueRetro/issues/1249):** The script and reverse-engineering information that the original switch2-controllers project was based on.
-* **[nefarius/ViGEmBus](https://github.com/nefarius/ViGEmBus), [lurebat/WinUHid](https://github.com/lurebat/WinUHid), [vadimgrn/usbip-win2](https://github.com/vadimgrn/usbip-win2):** The drivers for virtual controller emulations.
-* **[ndeadly/switch2_controller_research](https://github.com/ndeadly/switch2_controller_research):** Reverse-engineering for virtual Switch 2 Pro Controller emulation and real wired Switch 2 Pro Controller input translation.
-* **[dekuNukem/Nintendo_Switch_Reverse_Engineering](https://github.com/dekuNukem/Nintendo_Switch_Reverse_Engineering):** Reverse-engineering for Switch 1 Pro Controller and Joy-Cons emulation.
-* **[mart1nro/joycontrol](https://github.com/mart1nro/joycontrol):** Reference for Switch 1 Pro Controller and Joy-Cons emulation.
-* **[LeonChrome/XinHeLianSheng-Pro2-Bridge](https://github.com/LeonChrome/XinHeLianSheng-Pro2-Bridge):** Inspiration for the ESP32-S3 N16R8 implementation. Also a reference for DualSense audio haptics and the USBIP-based Switch 2 controller emulation implementation.
-* **[SundayMoments/DS5_Bridge](https://github.com/SundayMoments/DS5_Bridge):** Main reference for DualSense audio endpoint HID descriptor.
-* **[JibbSmart/JoyShockLibrary](https://github.com/JibbSmart/JoyShockLibrary):** Reference for Switch 1 Joy-Cons gyro direction.
-* **[RyanCopley/NSO-GameCube-Controller-Pairing-App](https://github.com/RyanCopley/NSO-GameCube-Controller-Pairing-App):** Reference for all NSO GameCube Controller related features. Also a reference for BLE throughput optimized mode.
+### Buying Checklist
+1. Look specifically for **ESP32-S3 N16R8** (16MB Flash + 8MB PSRAM). Avoid `N8R2`, `N8R8`, or standard `ESP32` boards.
+2. Choose **ESP32-S3-WROOM-1** (built-in PCB antenna) for plug-and-play use; only pick **WROOM-1U** if you need an external antenna (e.g., inside a metal case).
+3. Ensure the board includes a dedicated **OTG USB port** (commonly a dual USB-C board), which is required for data transfer and flashing.
+
+---
+
+## Steam Input Setup
+
+Because Switch 2 Connect Modern emulates Xbox, PlayStation, and Switch controllers, Steam Input's default overrides can double-swap your buttons if misconfigured. For consistent in-game button prompts and layout switching:
+
+1. Open **Steam → Settings → Controller → Show Advanced Settings**.
+2. Turn **ON** **Enable Steam Input for Xbox controllers**.
+3. Set **PlayStation Controller Support** to **Enabled** *(not "Enabled in Games w/o Support")*.
+4. Switch layouts directly inside Switch 2 Connect Modern (**Devices → Button layout**).
+
+---
+
+## Calibration Guides
+
+### 6-Axis Gyro Calibration
+1. Place your controller on a completely flat, stationary surface and do not touch it.
+2. Open **Devices** or **Gyro** and click **Calibrate** next to **Calibrate gyro**.
+3. Wait for the countdown to finish — the calculated sensor bias is saved permanently.
+
+### 9-Axis Magnetometer Calibration
+1. On the **Devices** page, open the **`···`** menu on your controller card and select **Calibrate magnetometer**.
+2. Continuously move the controller in a **"figure-8"** pattern in the air for 5–10 seconds, rotating across all three axes ([watch demonstration video](https://youtu.be/J_cZnPcW-Yw)).
+3. Open the **`···`** menu again and select **Stop magnetometer calibration** to save the magnetic bias.
+
+---
+
+## Running & Building from Source
+
+### Run from Source
+Requires **Python 3.11** on Windows:
+
+```powershell
+pip install -r requirements.txt
+python src/gui.py
+```
+
+Or double-click `RUN ME.bat`. Existing configurations and shortcuts from the classic interface open directly into the Modern Qt interface.
+
+> **Architecture Note:** Controller discovery, input processing, and emulation keep their upstream module paths, while UI state and actions live in `src/app_core` and the Fluent interface lives in `src/ui_modern`.
+
+### Build the Windows Executable
+Install `requirements.txt` in a Python 3.11 environment and run:
+
+```powershell
+.\package.bat
+```
+
+* Use `.\package_with_log.bat` for a console build with system Bluetooth diagnostic logging.
+* The build script fetches driver installers, ESP32-S3 firmware, and package defaults from the official upstream v3.5 release. For offline builds, set `SWITCH2CONNECT_UPSTREAM_EXE` to a local copy of `Switch2Connect_v3.5.exe`.
+
+---
+
+## Upstream & Credits
+
+**Switch 2 Connect Modern** is an independent fork of **[TommyWabg/Switch2Connect](https://github.com/TommyWabg/Switch2Connect)**, which itself was extensively developed from **[Nadeflore/switch2-controllers](https://github.com/Nadeflore/switch2-controllers)**. Deep thanks to TommyWabg and all upstream contributors for making Switch 2 controller support on Windows possible!
+
+* Looking for the original classic UI or the **Microsoft Store** version? Visit upstream **[TommyWabg/Switch2Connect](https://github.com/TommyWabg/Switch2Connect)**.
+* Want to tip the original Switch 2 Connect author? You can support TommyWabg on **[Ko-fi](https://ko-fi.com/tagayama)**.
+
+### Open-Source & Reverse-Engineering Acknowledgments
+* **[TommyWabg/Switch2Connect](https://github.com/TommyWabg/Switch2Connect):** Upstream Switch 2 Connect application and core v3.5 engine.
+* **[Nadeflore/switch2-controllers](https://github.com/Nadeflore/switch2-controllers):** Foundational Switch 2 controller support on PC.
+* **[TheFrano/joycon2py](https://github.com/TheFrano/joycon2py), [german77/JoyconDriver](https://github.com/german77/JoyconDriver), [darthcloud/BlueRetro](https://github.com/darthcloud/BlueRetro/issues/1249):** Foundational protocol research and reverse-engineering.
+* **[nefarius/ViGEmBus](https://github.com/nefarius/ViGEmBus), [lurebat/WinUHid](https://github.com/lurebat/WinUHid), [vadimgrn/usbip-win2](https://github.com/vadimgrn/usbip-win2):** Virtual controller driver backends.
+* **[ndeadly/switch2_controller_research](https://github.com/ndeadly/switch2_controller_research):** Switch 2 Pro Controller emulation and wired input translation research.
+* **[dekuNukem/Nintendo_Switch_Reverse_Engineering](https://github.com/dekuNukem/Nintendo_Switch_Reverse_Engineering), [mart1nro/joycontrol](https://github.com/mart1nro/joycontrol):** Switch 1 Pro Controller and Joy-Con emulation references.
+* **[LeonChrome/XinHeLianSheng-Pro2-Bridge](https://github.com/LeonChrome/XinHeLianSheng-Pro2-Bridge):** Inspiration for ESP32-S3 N16R8 bridge, DualSense audio haptics, and USBIP Switch 2 emulation.
+* **[SundayMoments/DS5_Bridge](https://github.com/SundayMoments/DS5_Bridge):** DualSense audio endpoint HID descriptor reference.
+* **[JibbSmart/JoyShockLibrary](https://github.com/JibbSmart/JoyShockLibrary):** Switch 1 Joy-Con gyro orientation reference.
+* **[RyanCopley/NSO-GameCube-Controller-Pairing-App](https://github.com/RyanCopley/NSO-GameCube-Controller-Pairing-App):** NSO GameCube Controller features and BLE throughput-optimized mode reference.
 * **[DarkEslariate/m12-pro-support](https://github.com/DarkEslariate/Switch2Connect/tree/m12-pro-support):** Mobapad M12 Pro Joy-Con support.
 
-## Running and building the modern fork
+## License
 
-Launch the Qt interface with `RUN ME.bat` or `python src/gui.py`. Existing configurations and shortcuts that selected the classic interface now open Qt.
-
-Controller discovery, input processing and emulation retain their upstream module paths. When merging upstream interface changes, carry mapping and device behaviour into `src/app_core` and expose it through `src/ui_modern`. The launcher also dispatches the packaged DualSense server child.
-
-The modern interface supports English and Simplified Chinese. It follows the Windows display language by default. Choose **Settings → Interface → Language** to override it, then restart the app.
-
-现代界面支持简体中文。在 **设置 → 界面 → 语言** 中可选择跟随系统、English 或简体中文，重启应用后生效。
-
-To build the Windows executable, install `requirements.txt` in a Python 3.11 environment and run `package.bat`. Use `package_with_log.bat` for a console build with system Bluetooth diagnostics. The build uses the official v3.5 release for driver installers, firmware and package defaults. For an offline build, set `SWITCH2CONNECT_UPSTREAM_EXE` to a local copy of the official `Switch2Connect_v3.5.exe`.
+Released under the [GNU General Public License v3.0](LICENSE.md).

@@ -1,0 +1,68 @@
+name: Bug Report / 问题反馈
+description: Report a bug in Switch 2 Connect Modern / 反馈 Switch 2 Connect Modern 的使用问题或 Bug
+labels: ["bug"]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: App Version / 应用版本
+      placeholder: e.g. v3.5-modern.1
+    validations:
+      required: true
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: Windows Version / 系统版本
+      options:
+        - Windows 11
+        - Windows 10 (22H2+)
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: controller
+    attributes:
+      label: Controller(s) / 使用的手柄
+      options:
+        - label: Switch 2 Pro Controller
+        - label: Switch 2 Joy-Con 2 (L/R)
+        - label: NSO GameCube Controller
+        - label: Mobapad M12 Pro
+
+  - type: dropdown
+    id: connection
+    attributes:
+      label: Connection Method / 连接方式
+      options:
+        - System Bluetooth LE / 系统蓝牙
+        - ESP32-S3 N16R8 Bridge / ESP32-S3 桥接器
+        - USB Wired / USB 有线
+    validations:
+      required: true
+
+  - type: dropdown
+    id: driver
+    attributes:
+      label: Driver Backend / 虚拟手柄驱动
+      options:
+        - WinUHid
+        - ViGEmBus
+        - USBIP
+        - Not applicable / 不涉及
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened? / 问题描述与复现步骤
+      placeholder: Describe the issue and steps to reproduce it. / 请描述遇到的问题以及复现步骤。
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or Screenshots (Optional) / 日志或截图（可选）
+      placeholder: Paste console logs (if using diagnostic build) or drag screenshots here.

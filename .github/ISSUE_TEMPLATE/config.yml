@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Upstream Project (TommyWabg/Switch2Connect)
+    url: https://github.com/TommyWabg/Switch2Connect
+    about: Looking for the original classic UI or Microsoft Store edition? Visit the upstream repository.

@@ -390,13 +390,12 @@ def test_firmware_errors_boot_and_absence(setup_page, pump):
     assert not page.isVisible()
 
 
-def test_settings_interface_theme_tray_and_about(setup_page, pump, monkeypatch):
+def test_settings_interface_theme_tray_and_about(setup_page, pump):
     from ui_modern.theme import preferences
-    hidden = []; links = []
+    hidden = []
     page, core, toasts = setup_page(SettingsPage, hide_to_tray=lambda: hidden.append(True))
-    monkeypatch.setattr('PySide6.QtGui.QDesktopServices.openUrl', lambda url: links.append(url.toString()))
-    page.tray.click(); page.kofi.click()
-    assert hidden and links == ['https://ko-fi.com/tagayama']
+    page.tray.click()
+    assert hidden and not hasattr(page, 'kofi')
     page.theme.setCurrentText('Dark'); pump(); assert preferences().value('theme') == 'Dark'
     toasts[-1][1]['undo'](); pump(); assert preferences().value('theme') == 'System'
     page.close_behavior.setCurrentText('Hide to tray'); pump(); assert preferences().value('close_behavior') == 'Hide to tray'

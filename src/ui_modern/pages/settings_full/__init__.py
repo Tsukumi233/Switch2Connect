@@ -2,7 +2,7 @@ from ...widgets.changes import apply_change, apply_setting, apply_toggle
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QWidget, QHBoxLayout
 from ...widgets.controls import ComboBox
-from qfluentwidgets import (PushButton, HyperlinkButton, SwitchButton, BodyLabel,
+from qfluentwidgets import (PushButton, SwitchButton, BodyLabel,
                             FluentIcon, isDarkTheme, qconfig)
 from app_version import APP_VERSION
 from app_core import events
@@ -112,8 +112,6 @@ class SettingsPage(ServicePage):
         self.restart_language.clicked.connect(self.request_restart)
         about = SettingsGroup('About', self.content); self.box.addWidget(about)
         about.row('Switch 2 Connect', BodyLabel(version, about))
-        self.kofi = HyperlinkButton('https://ko-fi.com/tagayama', tr('Support on Ko-fi'), about)
-        about.row('Support development', self.kofi)
         about.row('License', BodyLabel(tr('GNU General Public License v3'), about))
         self.box.addStretch()
         self.bridge.event.connect(self.on_bus_event)
