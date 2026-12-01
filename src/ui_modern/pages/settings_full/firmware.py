@@ -69,7 +69,9 @@ class FirmwareManagerDialog(ThemedDialog):
         self.close_button.clicked.connect(self.reject)
         actions.addWidget(self.close_button)
         box.addLayout(actions)
-        self.bridge = BusBridge(core.bus, self); self.bridge.event.connect(self.on_bus_event)
+        self.bridge = BusBridge(core.bus, self, topics=(
+            events.ESP32_STATE_CHANGED, events.ESP32_FIRMWARE_SESSION, events.ESP32_PORTS_CHANGED
+        )); self.bridge.event.connect(self.on_bus_event)
         self.monitor = QTimer(self); self.monitor.setInterval(500)
         self.monitor.timeout.connect(lambda: call_core(core.esp32.refresh_manager_status_async))
         self.monitor.start()

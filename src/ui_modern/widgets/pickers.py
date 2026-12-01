@@ -10,6 +10,7 @@ from qfluentwidgets.components.widgets.flyout import (
     Flyout, FlyoutViewBase, FlyoutAnimationType, FlyoutAnimationManager)
 from .support import ThemedDialog
 from .display import input_display, setting_title
+from ..perf import detach_smooth_scroll
 
 
 class OptionPicker(FlyoutViewBase):
@@ -33,6 +34,7 @@ class OptionPicker(FlyoutViewBase):
         self.search.installEventFilter(self)
         self.content.addWidget(self.search)
         self.tree = TreeWidget(self)
+        detach_smooth_scroll(self.tree)
         self.tree.setHeaderHidden(True)
         self.tree.setAccessibleName(tr("Search mappings"))
         self.tree.setMinimumWidth(280)
@@ -42,19 +44,32 @@ class OptionPicker(FlyoutViewBase):
         self.empty.setAlignment(Qt.AlignCenter)
         self.content.addWidget(self.empty, 1)
         self.items = {}
-        for category in self.options:
-            group = QTreeWidgetItem(self.tree, [setting_title(category.title)])
-            group.setFlags(group.flags() & ~Qt.ItemIsSelectable)
-            for column in category.rows:
-                for option in column:
-                    label = input_display(option.label)
-                    item = QTreeWidgetItem(group, [label])
-                    item.setData(0, Qt.UserRole, option.value)
-                    item.setData(0, Qt.UserRole + 1, f"{label} {option.label} {option.value}".casefold())
-                    self.items[option.value] = item
-                    if option.value == self.selected_option:
-                        item.setIcon(0, FluentIcon.ACCEPT.icon())
-            group.setExpanded(True)
+        self._groups = []
+        first = None
+        accept_icon = FluentIcon.ACCEPT.icon()
+        self.tree.setUpdatesEnabled(False)
+        try:
+            for category in self.options:
+                group = QTreeWidgetItem(self.tree, [setting_title(category.title)])
+                group.setFlags(group.flags() & ~Qt.ItemIsSelectable)
+                children = []
+                for column in category.rows:
+                    for option in column:
+                        label = input_display(option.label)
+                        item = QTreeWidgetItem(group, [label])
+                        item.setData(0, Qt.UserRole, option.value)
+                        search_blob = f"{label} {option.label} {option.value}".casefold()
+                        item.setData(0, Qt.UserRole + 1, search_blob)
+                        self.items[option.value] = item
+                        children.append((item, search_blob))
+                        if first is None:
+                            first = item
+                        if option.value == self.selected_option:
+                            item.setIcon(0, accept_icon)
+                group.setExpanded(True)
+                self._groups.append((group, children))
+        finally:
+            self.tree.setUpdatesEnabled(True)
         self.tree.itemClicked.connect(self.choose_item)
         self.tree.expanded.connect(self.refresh_accessible_rows)
         self.tree.collapsed.connect(self.refresh_accessible_rows)
@@ -69,7 +84,10 @@ class OptionPicker(FlyoutViewBase):
         self.box.addStretch()
         self.record_button.clicked.connect(self.open_record)
         self.search.textChanged.connect(self.filter)
-        self.filter()
+        self.tree.setVisible(first is not None)
+        self.empty.setVisible(first is None)
+        selected = self.items.get(self.selected_option)
+        self.tree.setCurrentItem(selected if selected is not None else first)
         self.installEventFilter(self)
 
     def choose_item(self, item):
@@ -91,22 +109,31 @@ class OptionPicker(FlyoutViewBase):
     def filter(self, *_):
         query = self.search.text().strip().casefold()
         first = None
-        for index in range(self.tree.topLevelItemCount()):
-            group = self.tree.topLevelItem(index)
-            count = 0
-            for row in range(group.childCount()):
-                item = group.child(row)
-                matches = query in item.data(0, Qt.UserRole + 1)
-                item.setHidden(not matches)
-                if matches:
-                    first = first or item
-                    count += 1
-            group.setHidden(not count)
-            if count:
-                group.setExpanded(True)
+        self.tree.setUpdatesEnabled(False)
+        try:
+            for group, children in self._groups:
+                count = 0
+                for item, blob in children:
+                    hide = bool(query) and query not in blob
+                    if item.isHidden() != hide:
+                        item.setHidden(hide)
+                    if not hide:
+                        if first is None:
+                            first = item
+                        count += 1
+                hide_group = count == 0
+                if group.isHidden() != hide_group:
+                    group.setHidden(hide_group)
+                if count and not group.isExpanded():
+                    group.setExpanded(True)
+        finally:
+            self.tree.setUpdatesEnabled(True)
         self.refresh_accessible_rows()
-        self.tree.setVisible(first is not None)
-        self.empty.setVisible(first is None)
+        show_tree = first is not None
+        if self.tree.isHidden() == show_tree:
+            self.tree.setVisible(show_tree)
+        if self.empty.isHidden() == (not show_tree):
+            self.empty.setVisible(not show_tree)
         selected = self.items.get(self.selected_option)
         self.tree.setCurrentItem(selected if selected and not selected.isHidden() else first)
 

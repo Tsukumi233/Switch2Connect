@@ -13,12 +13,16 @@ from .pages.settings_full import SettingsPage
 from .overlays.controller import install_overlays
 from PySide6.QtWidgets import QApplication, QDialog
 from . import theme
+from .perf import install_performance_patches
 from .resources import resource_path
 
 class MainWindow(FluentWindow):
     quit_requested = Signal(bool)
     def __init__(self, core, *, apply_priority=lambda policy: None):
+        install_performance_patches()
         super().__init__()
+        # Instant page switching avoids 300ms full-page slide animations that stutter on complex pages.
+        self.stackedWidget.view.setAnimationEnabled(False)
         self.navigationInterface.setExpandWidth(208)
         self.navigationInterface.setMinimumExpandWidth(900)
         self.navigationInterface.setReturnButtonVisible(False)
@@ -28,7 +32,16 @@ class MainWindow(FluentWindow):
         self.titleBar.iconLabel.setFixedSize(16, 16)
         self._initializing = True; self._buffer = []; self._toast = None; self._closing = False
         self._tasks = {}; self.pages = {}; self.lazy_built = set()
-        self.bridge = BusBridge(core.bus, self)
+        self.bridge = BusBridge(core.bus, self, topics=(
+            events.CONTROLLERS_CHANGED,
+            events.DRIVER_STATE_CHANGED,
+            events.SETTINGS_CHANGED,
+            events.STATUS_CHANGED,
+            events.PROFILES_CHANGED,
+            events.TASK_STATE,
+            events.TOAST,
+            events.QUIT_REQUESTED,
+        ))
         self.bridge.event.connect(self.apply_event)
         status_group = QWidget(self.titleBar)
         status_layout = QHBoxLayout(status_group)
@@ -51,14 +64,15 @@ class MainWindow(FluentWindow):
             self.titleBar.buttonLayout.insertWidget(index, widget, 0, Qt.AlignVCenter)
         self.profile.clicked.connect(self.profile_menu)
         self.tray_button.clicked.connect(self.hide_to_tray)
-        self.devices = DevicesPage(core, self.toast, self)
-        self.settings = SettingsPage(core, self.toast, lambda: self.quit_requested.emit(True), apply_priority, self, hide_to_tray=self.hide_to_tray)
+        stack_parent = self.stackedWidget.view
+        self.devices = DevicesPage(core, self.toast, stack_parent)
+        self.settings = SettingsPage(core, self.toast, lambda: self.quit_requested.emit(True), apply_priority, stack_parent, hide_to_tray=self.hide_to_tray)
         self.pages["devices"] = self.devices; self.pages["settings"] = self.settings
         for name, icon in (("devices", FluentIcon.GAME), ("mapping", FluentIcon.EDIT), ("gyro", FluentIcon.ROTATE),
                            ("rumble", FluentIcon.RINGER), ("profiles", FluentIcon.TAG), ("settings", FluentIcon.SETTING)):
             page = self.pages.get(name)
             if page is None:
-                page = QWidget(self); page.setObjectName(name); self.pages[name] = page
+                page = QWidget(stack_parent); page.setObjectName(name); self.pages[name] = page
             self.addSubInterface(page, icon, tr(name.title()), position=NavigationItemPosition.BOTTOM if name in ("profiles", "settings") else NavigationItemPosition.TOP)
         self.navigationInterface.expand(useAni=False)
         self.stackedWidget.currentChanged.connect(self._build_current)
@@ -100,7 +114,11 @@ class MainWindow(FluentWindow):
             if isinstance(value, SettingsState):
                 self.devices.apply_settings(value); self.settings.apply_settings(value)
             else:
-                call_core(self.core.settings.state, on_result=lambda state: self._apply(topic, state))
+                keys = getattr(value, "keys", None)
+                if keys is None or keys.intersection({"auto_disconnect", "auto_disconnect_mode",
+                                                      "auto_disconnect_days", "auto_disconnect_hours",
+                                                      "auto_disconnect_minutes"}):
+                    call_core(self.core.settings.state, on_result=self.devices.apply_settings)
         elif topic == events.STATUS_CHANGED:
             self.devices.apply_status(value)
             self._status_state = value
@@ -108,9 +126,11 @@ class MainWindow(FluentWindow):
         elif topic == events.PROFILES_CHANGED:
             self.profiles_state = value
             name = value.active or tr("Profile")
-            self.profile.setText(self.profile.fontMetrics().elidedText(name, Qt.ElideRight, 148))
-            self.profile.setToolTip(name)
-            self.profile.setAccessibleName(f"{tr('Profile')} · {name}")
+            if getattr(self, "_active_profile_name", None) != name:
+                self._active_profile_name = name
+                self.profile.setText(self.profile.fontMetrics().elidedText(name, Qt.ElideRight, 148))
+                self.profile.setToolTip(name)
+                self.profile.setAccessibleName(f"{tr('Profile')} · {name}")
         elif topic == events.TASK_STATE:
             if value.active:
                 self._tasks[value.task_id] = value

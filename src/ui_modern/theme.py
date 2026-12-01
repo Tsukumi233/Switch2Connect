@@ -50,6 +50,8 @@ def apply_theme(name=None):
     setTheme({"System": Theme.AUTO, "Light": Theme.LIGHT, "Dark": Theme.DARK}.get(name, Theme.AUTO))
 
 def initialize_theme(app):
+    from .perf import install_performance_patches
+    install_performance_patches()
     setFontFamilies(["Segoe UI Variable", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei"])
     app.setFont(getFont(14))
     setThemeColor(_system_accent())

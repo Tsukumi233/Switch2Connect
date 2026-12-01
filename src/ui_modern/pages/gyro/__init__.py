@@ -4,6 +4,7 @@ from functools import partial
 from ...widgets.changes import apply_change, bind_numeric
 from qfluentwidgets import ScrollArea, HyperlinkButton, PushButton
 from app_core import events
+from ...perf import detach_smooth_scroll
 from ...qt_bridge import BusBridge
 from ...widgets.common import SettingsGroup, SettingRow
 from ...widgets.support import FluentSurface
@@ -34,6 +35,7 @@ CAPTIONS = {"gyro_passthrough_9axis_enabled": "Use magnetometer data to reduce g
 class GyroPage(ScrollArea):
     def __init__(self, core, toast=None, parent=None):
         super().__init__(parent)
+        detach_smooth_scroll(self)
         self.core, self.toast = core, toast or local_toast(self)
         self.setObjectName("gyro")
         self.setWidgetResizable(True)
@@ -55,7 +57,7 @@ class GyroPage(ScrollArea):
         calibration.row("Magnetometer calibration", tutorial, "Move the controller in a figure 8 pattern.")
         self.tutorial = tutorial
         box.addStretch()
-        self.bridge = BusBridge(core.bus, self)
+        self.bridge = BusBridge(core.bus, self, topics=(events.SETTINGS_CHANGED, events.TASK_STATE))
         self.bridge.event.connect(self.apply_event)
         self.destroyed.connect(self.bridge.close)
         self.refresh()

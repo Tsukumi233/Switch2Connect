@@ -6,6 +6,7 @@ from PySide6.QtWidgets import QDialog, QLayout, QVBoxLayout, QWidget, QHBoxLayou
 from qfluentwidgets import ScrollArea, DropDownPushButton, PushButton, BodyLabel, CaptionLabel, SubtitleLabel, FluentIcon, setCustomStyleSheet
 from app_core import events
 from ...widgets.display import input_display, setting_title
+from ...perf import detach_smooth_scroll
 from ...qt_bridge import BusBridge, call_core
 from ...widgets.common import SettingsGroup, ExpandSettingRow
 from ...widgets.controls import Choice, Numeric, local_toast
@@ -43,6 +44,7 @@ class IrSensorDialog(ThemedDialog):
         self.origin_label.setTextColor("#606060", "#b0b0b0")
         self.origin_label.setToolTip(self.origin_label.text()); box.addWidget(self.origin_label)
         scroll = ScrollArea(self)
+        detach_smooth_scroll(scroll)
         scroll.setWidgetResizable(True)
         scroll.enableTransparentBackground()
         content = QWidget(scroll); scroll.setWidget(content); box.addWidget(scroll)
@@ -87,7 +89,7 @@ class IrSensorDialog(ThemedDialog):
         close.clicked.connect(self.reject)
         footer.addStretch(); footer.addWidget(close); box.addLayout(footer)
         self.finished.connect(self.cleanup)
-        self.bridge = BusBridge(core.bus, self)
+        self.bridge = BusBridge(core.bus, self, topics=(events.SETTINGS_CHANGED,))
         self.bridge.event.connect(self.apply_event)
         self.destroyed.connect(self.bridge.close)
         self._auto_expanded = set()

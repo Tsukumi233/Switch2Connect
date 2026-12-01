@@ -30,10 +30,15 @@ class FitImage(QWidget):
     """Raster art scaled to fit and centred, keeping its aspect ratio."""
     def __init__(self, path, parent=None, *, padding=0):
         super().__init__(parent)
-        self.pixmap = QPixmap(str(path))
+        from ..perf import load_pixmap
+        self.pixmap = load_pixmap(path)
         self.padding = padding
+        self._scaled_key = None
+        self._scaled_pixmap = None
 
     def paintEvent(self, event):
+        if self.pixmap.isNull():
+            return
         avail = self.size()
         if self.padding:
             avail = avail.shrunkBy(self.contentsMargins())
@@ -42,10 +47,20 @@ class FitImage(QWidget):
             scaled = self.pixmap.size().scaled(w, h, Qt.KeepAspectRatio)
         else:
             scaled = self.pixmap.size().scaled(avail, Qt.KeepAspectRatio)
+        if scaled.width() <= 0 or scaled.height() <= 0:
+            return
+        dpr = self.devicePixelRatioF()
+        pw = max(1, round(scaled.width() * dpr))
+        ph = max(1, round(scaled.height() * dpr))
+        key = (self.pixmap.cacheKey(), pw, ph)
+        if key != self._scaled_key:
+            pm = self.pixmap.scaled(pw, ph, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+            pm.setDevicePixelRatio(dpr)
+            self._scaled_pixmap = pm
+            self._scaled_key = key
         x, y = (self.width() - scaled.width()) // 2, (self.height() - scaled.height()) // 2
         painter = QPainter(self)
-        painter.setRenderHint(QPainter.SmoothPixmapTransform)
-        painter.drawPixmap(x, y, scaled.width(), scaled.height(), self.pixmap)
+        painter.drawPixmap(x, y, self._scaled_pixmap)
 
 
 class SettingRow(SettingCard):
@@ -77,8 +92,11 @@ class SettingRow(SettingCard):
             if isinstance(control, PushButton):
                 control.setMinimumWidth(max(control.minimumWidth(), 96))
             self.hBoxLayout.addWidget(control, 0, Qt.AlignVCenter)
-            for widget in (control, *control.findChildren(QWidget)):
-                widget.installEventFilter(ToolTipFilter(widget, showDelay=350))
+            if control.toolTip():
+                control.installEventFilter(ToolTipFilter(control, showDelay=350))
+            for widget in control.findChildren(QWidget):
+                if widget.toolTip():
+                    widget.installEventFilter(ToolTipFilter(widget, showDelay=350))
 
 
 class WarningSettingRow(InfoBar):

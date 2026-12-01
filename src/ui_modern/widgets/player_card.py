@@ -2,6 +2,7 @@ from ..i18n import tr
 from PySide6.QtCore import Qt, QRectF
 from PySide6.QtGui import QAction, QColor, QPainter, QPen, QPixmap
 from .common import FitImage
+from ..perf import load_pixmap
 from ..resources import resource_path
 from PySide6.QtWidgets import QHBoxLayout, QVBoxLayout, QWidget, QSizePolicy
 from .controls import ComboBox
@@ -117,13 +118,18 @@ class PlayerCard(SimpleCardWidget):
         slot = self.snapshot
         if slot is None:
             return
+        dark = isDarkTheme()
         pending = not slot.is_empty and slot.pending_merge_index == slot.player_number - 1
         border = themeColor().name() if pending else "#e88724" if slot.merge_target else None
+        style_key = (dark, border, slot.is_empty, slot.merge_target)
+        if getattr(self, "_style_key", None) == style_key:
+            return
+        self._style_key = style_key
         if border:
             self.setStyleSheet(f"PlayerCard {{border: 2px solid {border}; border-radius: 8px;}}")
         elif slot.is_empty:
-            dash = "rgba(255, 255, 255, 0.18)" if isDarkTheme() else "rgba(0, 0, 0, 0.18)"
-            bg = "rgba(255, 255, 255, 0.02)" if isDarkTheme() else "rgba(0, 0, 0, 0.02)"
+            dash = "rgba(255, 255, 255, 0.18)" if dark else "rgba(0, 0, 0, 0.18)"
+            bg = "rgba(255, 255, 255, 0.02)" if dark else "rgba(0, 0, 0, 0.02)"
             self.setStyleSheet(f"PlayerCard {{border: 1px dashed {dash}; border-radius: 8px; background: {bg};}}")
         else:
             self.setStyleSheet("")
@@ -161,8 +167,11 @@ class PlayerCard(SimpleCardWidget):
         self.transport.setText(" / ".join(dict.fromkeys({"ble": tr("Bluetooth"), "esp32": "ESP32-S3", "wired": "USB", "usbip": "USB"}.get(c.transport, c.transport) for c in controllers)))
         kind = (slot.kind or controllers[0].kind).lower()
         image = "joycon2leftandright" if slot.is_merged_pair else ("joycon2right" if "right" in kind else "joycon2left") + ("_sideway" if slot.hold_mode == "Horizontal" else "") if "joy" in kind else "nsogamecubecontroller" if "gamecube" in kind else "procontroller2"
-        self.illustration.path = _ASSETS / (image + ".png")
-        self.illustration.pixmap = QPixmap(str(self.illustration.path)); self.illustration.update()
+        path = _ASSETS / (image + ".png")
+        if getattr(self.illustration, "path", None) != path:
+            self.illustration.path = path
+            self.illustration.pixmap = load_pixmap(path)
+            self.illustration.update()
     def open_menu(self):
         s = self.snapshot
         menu = CheckableMenu(parent=self)

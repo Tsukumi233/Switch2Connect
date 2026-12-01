@@ -1,6 +1,7 @@
 """Shared page utilities; all mutations cross the existing Qt boundary."""
 from PySide6.QtCore import QSignalBlocker
 from qfluentwidgets import ScrollArea, SpinBox
+from ...perf import detach_smooth_scroll
 from ...qt_bridge import BusBridge
 from ...widgets.support import FluentSurface
 
@@ -21,8 +22,9 @@ def int_spin(parent=None):
 
 
 class ServicePage(ScrollArea):
-    def __init__(self, title, core, toast, parent=None):
+    def __init__(self, title, core, toast, parent=None, *, topics=None):
         super().__init__(parent)
+        detach_smooth_scroll(self)
         self.core, self.toast = core, toast
         self.setObjectName(title.lower())
         self.setWidgetResizable(True)
@@ -31,5 +33,5 @@ class ServicePage(ScrollArea):
         self.content.setObjectName('t10Surface')
         self.setWidget(self.content)
         self.box = self.content.box
-        self.bridge = BusBridge(core.bus, self)
+        self.bridge = BusBridge(core.bus, self, topics=topics)
         self.destroyed.connect(lambda: self.bridge.close())

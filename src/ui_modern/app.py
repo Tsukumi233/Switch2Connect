@@ -1,6 +1,7 @@
 """Modern application lifecycle. Importing this module does not start hardware."""
 import os
 import sys
+from weakref import WeakSet
 from PySide6.QtCore import QEvent, QObject, Qt
 from PySide6.QtGui import QGuiApplication, QIcon
 from PySide6.QtWidgets import QAbstractScrollArea, QAbstractSpinBox, QApplication, QSlider
@@ -10,25 +11,37 @@ from .main_window import MainWindow
 from .theme import initialize_theme, current_ui_priority, set_ui_priority
 from .restart import schedule_relaunch
 
+_EVENT_SHOW = QEvent.Type.Show
+_EVENT_WHEEL = QEvent.Type.Wheel
+_WHEEL_GUARDED = (QSlider, QAbstractSpinBox, FluentComboBox)
+_DIRECT_CHILD = Qt.FindDirectChildrenOnly
+
 
 class NativeWheelScrolling(QObject):
     """Let Qt scroll pages directly and protect unfocused controls from stray wheel edits."""
 
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self._detached = WeakSet()
+
     def eventFilter(self, widget, event):
         kind = event.type()
-        if kind == QEvent.Type.Show and isinstance(widget, QAbstractScrollArea):
-            delegate = widget.findChild(SmoothScrollDelegate, options=Qt.FindDirectChildrenOnly)
-            if delegate is not None:
-                # The delegate intercepts viewport wheel input to queue animation frames.
-                # Its overlay scrollbars still track the native bars via signals.
-                widget.viewport().removeEventFilter(delegate)
-        elif kind == QEvent.Type.Wheel and isinstance(widget, (QSlider, QAbstractSpinBox, FluentComboBox)):
-            window = widget.window()
-            if window is not None and window.property("recording_active"):
-                return False
-            if not widget.hasFocus():
-                event.ignore()
-                return True
+        if kind == _EVENT_WHEEL:
+            if isinstance(widget, _WHEEL_GUARDED):
+                window = widget.window()
+                if window is not None and window.property("recording_active"):
+                    return False
+                if not widget.hasFocus():
+                    event.ignore()
+                    return True
+        elif kind == _EVENT_SHOW and isinstance(widget, QAbstractScrollArea):
+            if widget not in self._detached:
+                self._detached.add(widget)
+                delegate = widget.findChild(SmoothScrollDelegate, options=_DIRECT_CHILD)
+                if delegate is not None:
+                    # The delegate intercepts viewport wheel input to queue animation frames.
+                    # Its overlay scrollbars still track the native bars via signals.
+                    widget.viewport().removeEventFilter(delegate)
         return False
 
 

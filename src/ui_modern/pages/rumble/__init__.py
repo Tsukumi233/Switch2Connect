@@ -17,7 +17,7 @@ class RumblePage(ServicePage):
             'impulse_trigger_strength', 'impulse_trigger_frequency'}
 
     def __init__(self, core, toast, parent=None):
-        super().__init__('Rumble', core, toast, parent)
+        super().__init__('Rumble', core, toast, parent, topics=(events.SETTINGS_CHANGED, events.DRIVER_STATE_CHANGED))
         self.controls, self.rows, self.pending, self.drag_old = {}, {}, {}, {}
         self.timer = QTimer(self)
         self.timer.setSingleShot(True)

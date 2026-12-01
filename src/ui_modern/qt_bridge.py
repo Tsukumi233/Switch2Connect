@@ -60,12 +60,13 @@ class BusBridge(QObject):
     incoming = Signal(str, object)
     for _topic in _TOPICS:
         locals()[_topic] = Signal(object)
-    def __init__(self, bus, parent=None):
+    def __init__(self, bus, parent=None, *, topics=None):
         super().__init__(parent)
         self._latest = {}
         self._flush_pending = False
         self.incoming.connect(self._receive, Qt.QueuedConnection)
-        self._unsubscribers = [bus.subscribe(topic, lambda payload, t=topic: self.incoming.emit(t, payload)) for topic in _TOPICS]
+        active_topics = _TOPICS if topics is None else tuple(topics)
+        self._unsubscribers = [bus.subscribe(topic, lambda payload, t=topic: self.incoming.emit(t, payload)) for topic in active_topics]
     @Slot(str, object)
     def _receive(self, topic, payload):
         if topic in (events.CONTROLLERS_CHANGED, events.CALIBRATION_SESSION):

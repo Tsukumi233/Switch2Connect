@@ -2,8 +2,10 @@
 from ..i18n import tr
 from .changes import apply_change
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QColor, QPalette
 from PySide6.QtWidgets import QDialog, QDialogButtonBox, QLayout, QVBoxLayout, QWidget
-from qfluentwidgets import TitleLabel, SubtitleLabel, PushButton, PrimaryPushButton, BodyLabel, FluentStyleSheet, ScrollArea, setCustomStyleSheet
+from qfluentwidgets import TitleLabel, SubtitleLabel, PushButton, PrimaryPushButton, BodyLabel, FluentStyleSheet, ScrollArea, isDarkTheme, qconfig, setCustomStyleSheet
+from ..perf import detach_smooth_scroll
 from ..qt_bridge import call_core, BusBridge
 from app_core import events
 from app_core.models import Control
@@ -24,15 +26,26 @@ class FluentSurface(QWidget):
     """Page canvas with a neutral Windows 11 layer beneath Fluent settings cards."""
     def __init__(self, title, parent=None):
         super().__init__(parent)
-        self.setAttribute(Qt.WA_StyledBackground)
-        FluentStyleSheet.FLUENT_WINDOW.apply(self)
-        setCustomStyleSheet(self, "FluentSurface { background: #f3f3f3; }",
-                            "FluentSurface { background: #202020; }")
+        self.setAutoFillBackground(True)
+        self._apply_surface_palette()
+        qconfig.themeChanged.connect(self._apply_surface_palette)
+        self.destroyed.connect(self._disconnect_theme)
         self.box = QVBoxLayout(self)
         self.box.setVerticalSizeConstraint(QLayout.SetMinimumSize)
         self.box.setContentsMargins(28, 24, 28, 28)
         self.box.setSpacing(22)
         self.box.addWidget(TitleLabel(tr(title), self))
+
+    def _apply_surface_palette(self, *_):
+        palette = self.palette()
+        palette.setColor(QPalette.Window, QColor("#202020" if isDarkTheme() else "#f3f3f3"))
+        self.setPalette(palette)
+
+    def _disconnect_theme(self, *_):
+        try:
+            qconfig.themeChanged.disconnect(self._apply_surface_palette)
+        except RuntimeError:
+            pass
 
 
 class SettingsDialog(ThemedDialog):
@@ -48,6 +61,7 @@ class SettingsDialog(ThemedDialog):
         self.outer.setContentsMargins(24, 20, 24, 20); self.outer.setSpacing(14)
         self.outer.addWidget(SubtitleLabel(tr(title), self))
         self.scroll = ScrollArea(self)
+        detach_smooth_scroll(self.scroll)
         self.scroll.setWidgetResizable(True)
         self.scroll.enableTransparentBackground()
         self.body = QWidget(self.scroll); self.body.setObjectName("mappingDialogBody"); self.scroll.setWidget(self.body)
@@ -57,7 +71,9 @@ class SettingsDialog(ThemedDialog):
         self.box.setVerticalSizeConstraint(QLayout.SetMinimumSize)
         self.box.setAlignment(Qt.AlignTop)
         self.outer.addWidget(self.scroll, 1)
-        self.bridge = BusBridge(core.bus, self)
+        self.bridge = BusBridge(core.bus, self, topics=(
+            events.PROFILES_CHANGED, events.DRIVER_STATE_CHANGED, events.SETTINGS_CHANGED
+        ))
         self.bridge.event.connect(self.event_received)
         self.finished.connect(lambda _: self.bridge.close())
         # A dialog's captured scope must not silently become a different profile.

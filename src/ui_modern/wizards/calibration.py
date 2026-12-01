@@ -1,12 +1,14 @@
 """Live, asynchronous views over CalibrationService sessions."""
+from collections import deque
 from ..i18n import tr
 from ..widgets.changes import apply_change
 from PySide6.QtCore import Qt, QTimer, QPointF
-from PySide6.QtGui import QPainter, QColor, QPen
+from PySide6.QtGui import QPainter, QColor, QPen, QPolygonF
 from PySide6.QtWidgets import QDialog, QDialogButtonBox, QWidget, QVBoxLayout, QHBoxLayout
 from qfluentwidgets import (SubtitleLabel, BodyLabel, CaptionLabel, PushButton,
                            PrimaryPushButton, ProgressBar, ToolTipFilter, FluentStyleSheet,
                            setCustomStyleSheet, themeColor, isDarkTheme, qconfig)
+from app_core import events
 from ..qt_bridge import BusBridge, call_core
 from ..widgets.common import SettingsGroup
 
@@ -14,13 +16,13 @@ from ..widgets.common import SettingsGroup
 class StickPlot(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent); self.setFixedSize(150, 150)
-        self.raw = (0, 0); self.trace = []
+        self.raw = (0, 0); self.trace = deque(maxlen=400)
         self.setAccessibleName(tr("Live stick position and observed envelope"))
         qconfig.themeChangedFinished.connect(self.update)
 
     def sample(self, raw):
         self.raw = raw
-        self.trace.append(raw); self.trace = self.trace[-400:]; self.update()
+        self.trace.append(raw); self.update()
 
     def paintEvent(self, event):
         painter = QPainter(self); painter.setRenderHint(QPainter.Antialiasing)
@@ -36,10 +38,10 @@ class StickPlot(QWidget):
             return QPointF(75 + max(-1, min(1, (raw[0] - 2048) / 2048)) * 65,
                            75 - max(-1, min(1, (raw[1] - 2048) / 2048)) * 65)
         accent = themeColor()
-        trace_color = QColor(accent); trace_color.setAlpha(150)
-        painter.setPen(QPen(trace_color, 2))
-        for a, b in zip(self.trace, self.trace[1:]):
-            painter.drawLine(point(a), point(b))
+        if len(self.trace) > 1:
+            trace_color = QColor(accent); trace_color.setAlpha(150)
+            painter.setPen(QPen(trace_color, 2))
+            painter.drawPolyline(QPolygonF([point(raw) for raw in self.trace]))
         painter.setPen(Qt.NoPen)
         painter.setBrush(accent); painter.drawEllipse(point(self.raw), 5, 5)
 
@@ -73,7 +75,7 @@ class SessionDialog(QDialog):
         box.addWidget(buttons)
         buttons.rejected.connect(self.reject)
         buttons.accepted.connect(self.advance)
-        self.bridge = BusBridge(core.bus, self)
+        self.bridge = BusBridge(core.bus, self, topics=(events.CALIBRATION_SESSION,))
         self.bridge.calibration_session.connect(self.apply_session)
         self.finished.connect(self._finish)
         self.auto_close = QTimer(self); self.auto_close.setSingleShot(True); self.auto_close.setInterval(3000)

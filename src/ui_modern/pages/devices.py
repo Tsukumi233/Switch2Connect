@@ -8,12 +8,14 @@ from .rumble.support import int_spin
 from ..widgets.common import SettingsGroup, SettingRow, Segments, FitImage, WarningSettingRow
 from ..widgets.player_card import PlayerCard, CARD_HEIGHT, _ASSETS
 from ..widgets.support import FluentSurface
+from ..perf import detach_smooth_scroll
 
 EMPTY_HEIGHT = 280
 
 class DevicesPage(ScrollArea):
     def __init__(self, core, toast, parent=None):
         super().__init__(parent)
+        detach_smooth_scroll(self)
         self.core, self.toast = core, toast
         self.setObjectName("devices")
         self.setWidgetResizable(True)
@@ -101,7 +103,8 @@ class DevicesPage(ScrollArea):
             height = EMPTY_HEIGHT
         else:
             height = CARD_HEIGHT * (2 if self._columns == 2 else 1) + (12 if self._columns == 2 else 0)
-        self.controller_stack.setFixedHeight(height)
+        if self.controller_stack.height() != height or self.controller_stack.minimumHeight() != height:
+            self.controller_stack.setFixedHeight(height)
     def resizeEvent(self, event):
         super().resizeEvent(event)
         if hasattr(self, "cards"):
@@ -119,7 +122,9 @@ class DevicesPage(ScrollArea):
         for i, card in self.cards.items():
             card.update_snapshot(by_index.get(i, SlotInfo(i, i+1)), i == first)
         occupied = any(not card.snapshot.is_empty for card in self.cards.values())
-        self.controller_stack.setCurrentIndex(1 if occupied else 0)
+        target_index = 1 if occupied else 0
+        if self.controller_stack.currentIndex() != target_index:
+            self.controller_stack.setCurrentIndex(target_index)
         self._fit_stack()
     def apply_driver(self, state):
         self._driver_state = state

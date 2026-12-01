@@ -55,6 +55,8 @@ class SettingsService:
         self._deadzone_dirty = False
         self._last_axis_mode = "World"
         self._state = None
+        self._publishing_self = False
+        self._options_cache = {}
         self._unsubscribe = bus.subscribe(SETTINGS_CHANGED, self._settings_changed)
         # CONFIG getters can normalize stores, so initialization also runs on core.
         if executor.is_core_thread():
@@ -113,6 +115,8 @@ class SettingsService:
         self.normalize_rumble_mode()
 
     def _settings_changed(self, payload):
+        if self._publishing_self:
+            return
         if self._executor.is_core_thread():
             self._rebuild()
         else:
@@ -122,7 +126,11 @@ class SettingsService:
         if save:
             self._config.save_config()
         self._rebuild()
-        self._bus.publish(SETTINGS_CHANGED, SettingsChanged(frozenset(keys) if keys else None))
+        self._publishing_self = True
+        try:
+            self._bus.publish(SETTINGS_CHANGED, SettingsChanged(frozenset(keys) if keys else None))
+        finally:
+            self._publishing_self = False
         return SettingResult(True)
 
     def _reject(self, reason):
@@ -132,11 +140,21 @@ class SettingsService:
     def _options(self, joystick=False, *, category=None):
         c = self._catalogue
         if joystick:
-            return (OptionCategory("Joystick", (tuple(Option(x, x) for x in c.JOYSTICK_OPTIONS),)),)
+            key = (True, None)
+            cached = self._options_cache.get(key)
+            if cached is None:
+                cached = (OptionCategory("Joystick", (tuple(Option(x, x) for x in c.JOYSTICK_OPTIONS),)),)
+                self._options_cache[key] = cached
+            return cached
         category = category or self._config.get_current_category()
-        return tuple(OptionCategory(title, tuple(tuple(Option(x, c.back_button_label(x))
-            for x in row) for row in rows)) for title, rows in c.BACK_BUTTON_CATEGORIES
-            if title != "PS Input" or category not in c.NON_PS_MAPPING_CATEGORIES)
+        key = (False, category)
+        cached = self._options_cache.get(key)
+        if cached is None:
+            cached = tuple(OptionCategory(title, tuple(tuple(Option(x, c.back_button_label(x))
+                for x in row) for row in rows)) for title, rows in c.BACK_BUTTON_CATEGORIES
+                if title != "PS Input" or category not in c.NON_PS_MAPPING_CATEGORIES)
+            self._options_cache[key] = cached
+        return cached
 
     def _display(self, value, key=None):
         from ..helpers import format_input_display, parse_mouse_click_mapping

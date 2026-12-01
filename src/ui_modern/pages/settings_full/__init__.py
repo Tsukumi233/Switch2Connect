@@ -19,7 +19,8 @@ from .firmware import FirmwareManagerDialog
 class SettingsPage(ServicePage):
     def __init__(self, core, toast, request_restart=lambda: None, apply_priority=lambda policy: None,
                  parent=None, *, hide_to_tray=None, version=APP_VERSION):
-        super().__init__('Settings', core, toast, parent)
+        super().__init__('Settings', core, toast, parent,
+                         topics=(events.SETTINGS_CHANGED, events.DRIVER_STATE_CHANGED, events.ESP32_STATE_CHANGED))
         self.request_restart, self.apply_priority, self.hide_to_tray = request_restart, apply_priority, hide_to_tray
         self.driver_rows = {}
         drivers = SettingsGroup('Drivers', self.content); self.box.addWidget(drivers)
@@ -133,13 +134,21 @@ class SettingsPage(ServicePage):
             return
         statuses = dict(state.install_states)
         dark = isDarkTheme()
+        healths = tuple(
+            (name, statuses.get(name, 'healthy' if name == 'HidHide' and state.hidhide_service_state else 'unknown'))
+            for name in self.driver_rows
+        )
+        color_key = (dark, healths)
+        if getattr(self, '_driver_colors_key', None) == color_key:
+            return
+        self._driver_colors_key = color_key
         palette = {
             'healthy': '#6ccb5f' if dark else '#0f7b0f',
             'partial': '#fce100' if dark else '#9d5d00',
         }
         muted = '#a8a8a8' if dark else '#606060'
-        for name, (row, badge, button) in self.driver_rows.items():
-            health = statuses.get(name, 'healthy' if name == 'HidHide' and state.hidhide_service_state else 'unknown')
+        for name, health in healths:
+            badge = self.driver_rows[name][1]
             color = palette.get(health, muted)
             badge.setStyleSheet(f"QLabel {{ color: {color}; }}")
 

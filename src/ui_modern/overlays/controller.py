@@ -1,5 +1,6 @@
 """Install once in MainWindow; subscribes through the shared Qt bus bridge."""
 from PySide6.QtCore import QObject
+from app_core import events
 from .notifications import NotificationOverlay, ProfileSelectionOverlay
 from ..qt_bridge import BusBridge
 from ..qt_bridge import call_core
@@ -15,7 +16,10 @@ class OverlayController(QObject):
         self.route_toast = route_toast or (lambda event: self.notification.present(event))
         self.wizards = {}
         self._active_profile = core.profiles.state().active
-        self.bridge = BusBridge(core.bus, self)
+        topics = [events.PROFILE_OVERLAY, events.CALIBRATION_SESSION, events.PROFILES_CHANGED, events.SHUTDOWN_COMPLETE]
+        if route_toast is None:
+            topics.append(events.TOAST)
+        self.bridge = BusBridge(core.bus, self, topics=topics)
         if route_toast is None:
             self.bridge.toast.connect(self.route_toast)
         self.bridge.profile_overlay.connect(self.profile_event)

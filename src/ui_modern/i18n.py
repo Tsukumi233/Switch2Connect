@@ -10,6 +10,7 @@ from .resources import resource_path
 
 LANGUAGES = {"system": "Follow system", "en": "English", "zh_CN": "简体中文"}
 _catalog = {}
+_version = 0
 
 
 def preference():
@@ -30,7 +31,8 @@ def resolve_language(code, system_languages):
 
 
 def initialize(app):
-    global _catalog
+    global _catalog, _version
+    _version += 1
     code = resolve_language(preference(), QLocale.system().uiLanguages())
     _catalog = {}
     for translator in getattr(app, "_ui_translators", ()):

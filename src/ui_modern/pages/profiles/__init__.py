@@ -6,6 +6,7 @@ from PySide6.QtCore import Qt
 from qfluentwidgets import (PushButton, PrimaryPushButton, TransparentPushButton, RadioButton, TransparentToolButton,
                             FluentIcon, SwitchButton, RoundMenu, MessageBoxBase, MessageBox, LineEdit, BodyLabel, CaptionLabel, SubtitleLabel, SimpleCardWidget)
 from ...widgets.display import input_display
+from app_core import events
 from ...qt_bridge import call_core
 from ...widgets.common import SettingsGroup, Segments
 from ..rumble.support import ServicePage, sync
@@ -15,7 +16,7 @@ from ...widgets.combo_recording import ComboRecorder
 
 class ProfilesPage(ServicePage):
     def __init__(self, core, toast, parent=None):
-        super().__init__('Profiles', core, toast, parent)
+        super().__init__('Profiles', core, toast, parent, topics=(events.PROFILES_CHANGED,))
         self.profile_selection = QButtonGroup(self)
         self.profile_rows, self.app_rows = {}, {}
         self.list = SettingsGroup('Saved profiles', self.content); self.box.addWidget(self.list)

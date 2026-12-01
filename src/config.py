@@ -685,6 +685,9 @@ class Config:
                     self._first_run_driver_default_pending = True
 
         self._save_lock = threading.Lock()
+        self._save_queue_lock = threading.Lock()
+        self._pending_save_data = None
+        self._save_worker_running = False
         self.load_config()
 
     def _bump_settings_generation(self):
@@ -2034,29 +2037,41 @@ class Config:
         }
         
         def _async_write():
-            with self._save_lock:
-                try:
-                    existing_data = {}
-                    if os.path.exists(self.config_file_path):
-                        try:
-                            with open(self.config_file_path, 'r', encoding='utf-8') as f:
-                                existing_data = yaml.load(f, Loader=_YamlLoader) or {}
-                        except Exception:
-                            pass
+            while True:
+                with self._save_queue_lock:
+                    snapshot = self._pending_save_data
+                    self._pending_save_data = None
+                    if snapshot is None:
+                        self._save_worker_running = False
+                        return
+                with self._save_lock:
+                    try:
+                        existing_data = {}
+                        if os.path.exists(self.config_file_path):
+                            try:
+                                with open(self.config_file_path, 'r', encoding='utf-8') as f:
+                                    existing_data = yaml.load(f, Loader=_YamlLoader) or {}
+                            except Exception:
+                                pass
 
-                    existing_data.update(data)
-                    # This preference moved into each Profile.  Remove the old
-                    # global key after it has been migrated so it cannot become
-                    # a second source of truth in future versions.
-                    existing_data.pop("keyboard_output_mode", None)
+                        existing_data.update(snapshot)
+                        # This preference moved into each Profile.  Remove the old
+                        # global key after it has been migrated so it cannot become
+                        # a second source of truth in future versions.
+                        existing_data.pop("keyboard_output_mode", None)
 
-                    with open(self.config_file_path, 'w', encoding='utf-8') as f:
-                        yaml.dump(existing_data, f, Dumper=_YamlDumper, default_flow_style=False)
-                    import time
-                    logger.info(f"[{time.strftime('%H:%M:%S')}] Config saved successfully (async) to {self.config_file_path}")
-                except Exception as e:
-                    logger.error(f"Failed to save config asynchronously: {e}")
+                        with open(self.config_file_path, 'w', encoding='utf-8') as f:
+                            yaml.dump(existing_data, f, Dumper=_YamlDumper, default_flow_style=False)
+                        import time
+                        logger.info(f"[{time.strftime('%H:%M:%S')}] Config saved successfully (async) to {self.config_file_path}")
+                    except Exception as e:
+                        logger.error(f"Failed to save config asynchronously: {e}")
 
+        with self._save_queue_lock:
+            self._pending_save_data = data
+            if self._save_worker_running:
+                return
+            self._save_worker_running = True
         threading.Thread(target=_async_write, daemon=True).start()
 
     @property

@@ -37,39 +37,66 @@ class MappingRow(QWidget):
         outer.addWidget(self.titleLabel); outer.addWidget(controls)
         self.page, self.scope, self.writer, self.configure_callback = page, scope, writer, configure
         self._display_text = ""
+        self._last_elide_key = None
+        self._title_style_key = None
+        self._search_text = ""
         self.value.clicked.connect(self.pick)
         self.configure_button.clicked.connect(self.configure)
         self.reset.clicked.connect(self.restore_default)
         qconfig.themeChangedFinished.connect(self._refresh_title_style)
+        self.destroyed.connect(self._disconnect_theme)
         self.update_snapshot(snapshot)
+
+    def _disconnect_theme(self, *_):
+        try:
+            qconfig.themeChangedFinished.disconnect(self._refresh_title_style)
+        except RuntimeError:
+            pass
 
     def _refresh_title_style(self):
         snapshot = getattr(self, "snapshot", None)
         if snapshot is None:
             return
-        if not snapshot.is_default:
-            color = themeColor().name()
-            self.titleLabel.setStyleSheet(f"BodyLabel {{ color: {color}; font-weight: 600; }}")
+        style_key = themeColor().name() if not snapshot.is_default else None
+        if style_key == self._title_style_key:
+            return
+        self._title_style_key = style_key
+        if style_key is not None:
+            self.titleLabel.setStyleSheet(f"BodyLabel {{ color: {style_key}; font-weight: 600; }}")
         else:
             self.titleLabel.setStyleSheet("")
 
     def update_snapshot(self, snapshot):
+        if snapshot == getattr(self, "snapshot", None):
+            return
         self.snapshot = snapshot
-        self.titleLabel.setText(setting_title(snapshot.label.rstrip(":")))
+        title = setting_title(snapshot.label.rstrip(":"))
+        if self.titleLabel.text() != title:
+            self.titleLabel.setText(title)
         display = input_display(snapshot.display_text)
         self._display_text = display
+        self._search_text = f"{title} {snapshot.label} {display}".casefold()
         tooltip = f"{display} · {tr(snapshot.mode)}" if snapshot.mode else display
-        self.value.setToolTip(tooltip)
+        if self.value.toolTip() != tooltip:
+            self.value.setToolTip(tooltip)
         self._fit_value_text()
-        self.value.setAccessibleName(self.titleLabel.text() + " " + display)
+        self.value.setAccessibleName(title + " " + display)
         self.can_configure = bool(self.configure_callback) or (not self.writer and snapshot.configurable)
-        self.configure_button.setVisible(self.can_configure)
-        self.reset.setVisible(not snapshot.is_default)
+        if self.configure_button.isHidden() == self.can_configure:
+            self.configure_button.setVisible(self.can_configure)
+        show_reset = not snapshot.is_default
+        if self.reset.isHidden() == show_reset:
+            self.reset.setVisible(show_reset)
         self._refresh_title_style()
-        self.setVisible(snapshot.visible)
+        if self.isHidden() == snapshot.visible:
+            self.setVisible(snapshot.visible)
 
     def _fit_value_text(self):
         width = max(0, self.value.width() - 40)
+        key = (self._display_text, width)
+        if key == self._last_elide_key:
+            return
+        self._last_elide_key = key
         self.value.setText(self.value.fontMetrics().elidedText(self._display_text, Qt.ElideRight, width))
 
     def eventFilter(self, watched, event):
