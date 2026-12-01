@@ -1905,6 +1905,8 @@ class ESP32S3Controller(Controller):
 
     async def disconnect(self):
         self.interp_running = False
+        self._interp_wake_event.set()
+        self._stop_worker_threads()
         if hasattr(self, "polling_task") and self.polling_task:
             self.polling_task.cancel()
         if hasattr(self, "interp_thread") and self.interp_thread.is_alive():

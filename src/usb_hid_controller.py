@@ -2949,6 +2949,7 @@ class USBHidController(Controller):
         self.interp_running = True
         self.interp_thread = threading.Thread(target=self._interpolation_thread_loop, daemon=True)
         self.interp_thread.start()
+        self._start_rumble_scheduler()
 
         self.connected_at = time.time()
         self.last_input_time = time.time()

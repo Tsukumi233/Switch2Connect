@@ -58,7 +58,7 @@ hiddenimports = [
     "usb.core", "usb.util", "win32com.client", "comtypes.client", "comtypes.automation",
     "cemuhook_udp", "hidhide", "keyboard_output", "raw_input_mouse", "usb_serial_bridge",
 ]
-for package in ("vgamepad", "imufusion", "bleak", "winrt", "bluetooth", "hid", "libusb_package", "comtypes"):
+for package in ("vgamepad", "imufusion", "bleak", "winrt", "bluetooth", "hid", "serial", "libusb_package", "comtypes"):
     extra_data, extra_binaries, extra_imports = collect_all(package)
     datas.extend(extra_data)
     binaries.extend(extra_binaries)

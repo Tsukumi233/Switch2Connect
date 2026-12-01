@@ -186,16 +186,61 @@ from ir_mouse_activation import (
 # thread, which then stops reading ISO OUT submits and the audio endpoint halt-storms.
 import atexit as _atexit
 import queue as _queue
+import tempfile as _tempfile
 from logging.handlers import (
     QueueHandler as _QueueHandler,
     QueueListener as _QueueListener,
+    RotatingFileHandler as _RotatingFileHandler,
 )
 
+def _has_real_stderr():
+    if sys.stderr is None or type(sys.stderr).__name__ == "NullWriter":
+        return False
+    try:
+        return sys.stderr.fileno() >= 0
+    except Exception:
+        return False
+
+
 _log_queue = _queue.SimpleQueue()          # unbounded; put() never blocks
-_console_handler = logging.StreamHandler()
-_console_handler.setFormatter(logging.Formatter(
+_log_formatter = logging.Formatter(
     fmt='%(asctime)s.%(msecs)03d %(levelname)s:%(name)s:%(message)s',
-    datefmt='%H:%M:%S'))
+    datefmt='%H:%M:%S')
+_listener_handlers = []
+_real_stderr = _has_real_stderr()
+if _real_stderr:
+    _console_handler = logging.StreamHandler()
+    _console_handler.setFormatter(_log_formatter)
+    _listener_handlers.append(_console_handler)
+else:
+    _console_handler = None
+
+_log_file_path = os.environ.get("SWITCH2_LOG_FILE")
+if not _log_file_path and getattr(sys, "frozen", False) and not _real_stderr:
+    _log_file_path = os.path.join(
+        os.path.dirname(os.path.abspath(sys.executable)),
+        "Switch2Connect.log",
+    )
+if _log_file_path:
+    _file_handler = None
+    for _candidate in (
+        _log_file_path,
+        os.path.join(_tempfile.gettempdir(), "Switch2Connect.log"),
+    ):
+        try:
+            _file_handler = _RotatingFileHandler(
+                _candidate,
+                maxBytes=2 * 1024 * 1024,
+                backupCount=1,
+                encoding="utf-8",
+            )
+            _file_handler.setFormatter(_log_formatter)
+            _listener_handlers.append(_file_handler)
+            break
+        except Exception:
+            continue
+if not _listener_handlers:
+    _listener_handlers.append(logging.NullHandler())
 
 
 _root_logger = logging.getLogger()
@@ -203,7 +248,7 @@ for _h in list(_root_logger.handlers):
     _root_logger.removeHandler(_h)
 _root_logger.addHandler(_QueueHandler(_log_queue))
 _root_logger.setLevel(logging.INFO)
-_log_listener = _QueueListener(_log_queue, _console_handler, respect_handler_level=True)
+_log_listener = _QueueListener(_log_queue, *_listener_handlers, respect_handler_level=True)
 _log_listener.start()
 _atexit.register(_log_listener.stop)
 # Bleak's WinRT scanner logs every received advertisement at DEBUG and is extremely
@@ -1741,16 +1786,16 @@ class Controller:
         self._audio_haptic_sender_stop = False
         self._audio_haptic_sender_thread = None
         self._rumble_scheduler_event = threading.Event()
+        self._rumble_scheduler_lock = threading.Lock()
         self._rumble_inflight_lock = threading.Lock()
         self._rumble_task_running = False
         self._last_slow_rumble_write_warn = 0.0
-        self._rumble_scheduler_running = True
-        self._rumble_scheduler_thread = threading.Thread(
-            target=self._rumble_scheduler_loop,
-            daemon=True,
-            name=f"RumbleScheduler-{getattr(device, 'address', 'unknown')}"
-        )
-        self._rumble_scheduler_thread.start()
+        # Do not start the 667 Hz rumble scheduler eagerly in __init__: if BLE
+        # connection or initialization fails before self.client is set (or if
+        # __init__ itself raises), an eagerly started thread would leak forever.
+        # Started once the controller finishes initialize().
+        self._rumble_scheduler_running = False
+        self._rumble_scheduler_thread = None
         
         self.gyro_mouse_enabled = False
         self.gr_was_pressed = False
@@ -2716,6 +2761,7 @@ class Controller:
             self.interp_running = True
             self.interp_thread = threading.Thread(target=self._interpolation_thread_loop, daemon=True)
             self.interp_thread.start()
+            self._start_rumble_scheduler()
         except Exception:
             await self.disconnect()
             raise
@@ -2778,18 +2824,37 @@ class Controller:
         device = await BleakScanner.find_device_by_address(mac_address)
         return await cls.create_from_device(device)
         
+    def _start_rumble_scheduler(self):
+        """Start the background rumble scheduler once a controller is initialized."""
+        lock = getattr(self, '_rumble_scheduler_lock', None)
+        if lock is None:
+            lock = threading.Lock()
+            self._rumble_scheduler_lock = lock
+        with lock:
+            thread = getattr(self, '_rumble_scheduler_thread', None)
+            if getattr(self, '_rumble_scheduler_running', False) and thread is not None and thread.is_alive():
+                return
+            self._rumble_scheduler_running = True
+            self._rumble_scheduler_thread = threading.Thread(
+                target=self._rumble_scheduler_loop,
+                daemon=True,
+                name=f"RumbleScheduler-{getattr(self.device, 'address', 'unknown')}"
+            )
+            self._rumble_scheduler_thread.start()
+
     def _stop_worker_threads(self):
-        """Stop the always-on background threads started in __init__.
+        """Stop the background worker threads owned by this controller.
 
         Kept separate from disconnect() so subclasses that override disconnect() (the wired
-        USB pad does) can still shut these down. Missing this leaks one ~666 Hz rumble
-        scheduler thread per connect/disconnect cycle, which is why repeated reconnects got
-        progressively slower and more failure-prone.
+        USB and ESP32-S3 pads) can still shut these down. Missing this leaks one ~666 Hz
+        rumble scheduler thread per connect/disconnect cycle, which is why repeated
+        reconnects got progressively slower and more failure-prone.
         """
         self._rumble_scheduler_running = False
         self._poke_rumble_scheduler()
-        if hasattr(self, '_rumble_scheduler_thread') and self._rumble_scheduler_thread.is_alive():
-            self._rumble_scheduler_thread.join(timeout=0.2)
+        thread = getattr(self, '_rumble_scheduler_thread', None)
+        if thread is not None and thread.is_alive():
+            thread.join(timeout=0.2)
 
         # Wake and stop the persistent Audio Haptic sender before its controller
         # client/event-loop is torn down.
@@ -2832,6 +2897,9 @@ class Controller:
         self._interp_wake_event.set()
 
     async def disconnect(self):
+        # Always stop worker threads even if connection failed before self.client
+        # or interp_running was set.
+        self._stop_worker_threads()
         if not getattr(self, 'interp_running', False) and not self.client:
             self._close_merged_pair_connection_parameter_request()
             return
@@ -2839,7 +2907,6 @@ class Controller:
         logger.info(f"Controller {self.device.address}: Suspending interpolation...")
         self.interp_running = False
         self._interp_wake_event.set()
-        self._stop_worker_threads()
         # Only merged System-BT pair sessions ever create this attribute.
         self._close_merged_pair_connection_parameter_request()
 

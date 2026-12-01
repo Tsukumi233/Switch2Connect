@@ -704,14 +704,27 @@ async def run_discovery(quit_event, startup_bridge_context=None):
                                         VIRTUAL_CONTROLLERS[i] = None
 
                             if IS_SHUTTING_DOWN or _IS_SUSPENDING:
-                                return
+                                break_after_lock = True
+                            else:
+                                break_after_lock = False
+                                reorder_controllers()
 
-                            reorder_controllers()
+                                if UPDATE_CALLBACK is not None:
+                                    UPDATE_CALLBACK(list(VIRTUAL_CONTROLLERS))
 
-                            if UPDATE_CALLBACK is not None:
-                                UPDATE_CALLBACK(list(VIRTUAL_CONTROLLERS))
+                                await update_all_player_leds()
 
-                            await update_all_player_leds()
+                        # Stop worker threads (rumble scheduler, interpolation, polling)
+                        # and release virtual mouse/keyboard without re-sending "disc".
+                        controller.client = None
+                        try:
+                            await asyncio.wait_for(controller.disconnect(), timeout=DISCONNECT_TIMEOUT)
+                        except asyncio.TimeoutError:
+                            logger.warning("ESP32-S3 controller disconnect timed out (ch=%s)", ch)
+                        except Exception:
+                            pass
+                        if break_after_lock:
+                            return
 
                     DISCONNECT_CALLBACK = esp32_disconnected_controller
 
@@ -1093,6 +1106,7 @@ async def run_discovery(quit_event, startup_bridge_context=None):
                                 # (serial error path) or the firmware will time it out.
                                 # Just wipe PC-side state so the next scan_result retries.
                                 controller.client = None
+                                controller._stop_worker_threads()
                                 mac_key = mac.upper() if mac else None
                                 if mac_key:
                                     while mac_key in connected_mac_addresses:
@@ -1532,8 +1546,11 @@ async def run_discovery(quit_event, startup_bridge_context=None):
             await controller.trigger_connection_haptics()
 
         async def disconnected_controller(controller: Controller):
-            logger.info(f"Controller disconected {controller.client.address}")
-            address = getattr(getattr(controller, "client", None), "address", None)
+            address = (
+                getattr(getattr(controller, "client", None), "address", None)
+                or getattr(getattr(controller, "device", None), "address", None)
+            )
+            logger.info(f"Controller disconected {address}")
             state = sysbt_diag_states.get(address, {})
             _sysbt_diag(
                 "device=%s side=%s event=disconnect stage=%s lifetime_ms=%d "
@@ -1544,8 +1561,8 @@ async def run_discovery(quit_event, startup_bridge_context=None):
                 _sysbt_device_ids(connected_mac_addresses),
                 _sysbt_device_ids(sorted(_connecting_macs)))
         
-            if controller.client.address in connected_mac_addresses:
-                connected_mac_addresses.remove(controller.client.address)
+            if address and address in connected_mac_addresses:
+                connected_mac_addresses.remove(address)
             
             async with GLOBAL_LOCK:
                 for i, vc in enumerate(VIRTUAL_CONTROLLERS[:]):
@@ -1553,18 +1570,30 @@ async def run_discovery(quit_event, startup_bridge_context=None):
                         VIRTUAL_CONTROLLERS[i] = None
         
                 if IS_SHUTTING_DOWN or _IS_SUSPENDING:
-                    return
-                
-                reorder_controllers()
-            
-                if UPDATE_CALLBACK is not None:
-                    UPDATE_CALLBACK(list(VIRTUAL_CONTROLLERS))
-            
-                await update_all_player_leds()
+                    skip_ui_refresh = True
+                else:
+                    skip_ui_refresh = False
+                    reorder_controllers()
+
+                    if UPDATE_CALLBACK is not None:
+                        UPDATE_CALLBACK(list(VIRTUAL_CONTROLLERS))
+
+                    await update_all_player_leds()
+
+            try:
+                await asyncio.wait_for(controller.disconnect(), timeout=DISCONNECT_TIMEOUT)
+            except asyncio.TimeoutError:
+                logger.warning("System Bluetooth controller disconnect timed out (%s)", address)
+            except Exception:
+                pass
+            if skip_ui_refresh:
+                return
 
         DISCONNECT_CALLBACK = disconnected_controller
 
         _connecting_macs: set[str] = set()
+        _failed_mac_cooldowns: dict[str, float] = {}
+        SYSBT_FAILURE_COOLDOWN_SECONDS = 2.0
 
         async def add_controller(device: BLEDevice, connection: WirelessConnection, advertised_product_id=None):
             nonlocal pending_connections_count
@@ -1623,6 +1652,7 @@ async def run_discovery(quit_event, startup_bridge_context=None):
                         sysbt_stage(device.address, "pair_completed", advertised_product_id)
                         logger.info(f"Paired successfully to {device.address}")
                 # BLE connection confirmed -- promote to connected so scanner won't retry
+                _failed_mac_cooldowns.pop(device.address, None)
                 _connecting_macs.discard(device.address)
                 connected_mac_addresses.append(device.address)
             
@@ -1707,7 +1737,7 @@ async def run_discovery(quit_event, startup_bridge_context=None):
                 logger.exception(f"Unable to initialize device {device.address}")
                 if device.address in connected_mac_addresses:
                     connected_mac_addresses.remove(device.address)
-                _connecting_macs.discard(device.address)
+                _failed_mac_cooldowns[device.address] = time.monotonic() + SYSBT_FAILURE_COOLDOWN_SECONDS
                 async with GLOBAL_LOCK:
                     pending_connections_count = max(0, pending_connections_count - 1)
                     logger.info(f"Connection failed for {device.address}. Remaining pending connections: {pending_connections_count}")
@@ -1754,6 +1784,15 @@ async def run_discovery(quit_event, startup_bridge_context=None):
                             sysbt_diag_states.get(device.address, {}).get("stage", "queued"),
                             rate_key=(device.address, "connecting"), rate_seconds=5.0)
                         return
+                    cooldown_until = _failed_mac_cooldowns.get(device.address, 0.0)
+                    now_mono = time.monotonic()
+                    if cooldown_until > now_mono:
+                        _sysbt_diag(
+                            "device=%s side=%s decision=ignored_failure_cooldown remaining_s=%.2f",
+                            _sysbt_device_id(device.address), side,
+                            cooldown_until - now_mono,
+                            rate_key=(device.address, "cooldown"), rate_seconds=5.0)
+                        return
                     logger.debug(f"Manufacturer data: {to_hex(nintendo_manufacturer_data)}")
                     connection = classify_advertisement(
                         nintendo_manufacturer_data, host_mac_value, preserve=CONFIG.preserve_switch_pairing)
@@ -1786,6 +1825,7 @@ async def run_discovery(quit_event, startup_bridge_context=None):
                 while mac in connected_mac_addresses:
                     connected_mac_addresses.remove(mac)
                 _connecting_macs.discard(mac)
+                _failed_mac_cooldowns.pop(mac, None)
 
         while not quit_event.is_set():
             release_force_removed_macs()
